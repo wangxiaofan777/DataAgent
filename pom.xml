@@ -68,6 +68,7 @@
     <opentelemetry-instrumentation.version>2.24.0-alpha</opentelemetry-instrumentation.version>
     <awaitility.version>4.2.2</awaitility.version>
     <jacoco-maven-plugin.version>0.8.12</jacoco-maven-plugin.version>
+    <rocketmq.version>5.3.0</rocketmq.version>
   </properties>
 
   <dependencyManagement>

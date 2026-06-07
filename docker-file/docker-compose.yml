@@ -44,6 +44,16 @@ services:
       - DATA_AGENT_DATASOURCE_USERNAME=root
       - DATA_AGENT_DATASOURCE_PASSWORD=root
       - DATA_AGENT_DATASOURCE_SQL_INIT=always
+      - DATA_AGENT_AGENTSCOPE_STREAM_QUEUE_TYPE=${DATA_AGENT_AGENTSCOPE_STREAM_QUEUE_TYPE:-memory}
+      - DATA_AGENT_AGENTSCOPE_STREAM_QUEUE_KAFKA_BOOTSTRAP_SERVERS=${DATA_AGENT_AGENTSCOPE_STREAM_QUEUE_KAFKA_BOOTSTRAP_SERVERS:-kafka:9092}
+      - DATA_AGENT_AGENTSCOPE_STREAM_QUEUE_KAFKA_TOPIC=${DATA_AGENT_AGENTSCOPE_STREAM_QUEUE_KAFKA_TOPIC:-agent-runtime-stream-events}
+      - DATA_AGENT_AGENTSCOPE_STREAM_QUEUE_RABBITMQ_HOST=${DATA_AGENT_AGENTSCOPE_STREAM_QUEUE_RABBITMQ_HOST:-rabbitmq}
+      - DATA_AGENT_AGENTSCOPE_STREAM_QUEUE_RABBITMQ_PORT=${DATA_AGENT_AGENTSCOPE_STREAM_QUEUE_RABBITMQ_PORT:-5672}
+      - DATA_AGENT_AGENTSCOPE_STREAM_QUEUE_RABBITMQ_USERNAME=${DATA_AGENT_AGENTSCOPE_STREAM_QUEUE_RABBITMQ_USERNAME:-guest}
+      - DATA_AGENT_AGENTSCOPE_STREAM_QUEUE_RABBITMQ_PASSWORD=${DATA_AGENT_AGENTSCOPE_STREAM_QUEUE_RABBITMQ_PASSWORD:-guest}
+      - DATA_AGENT_AGENTSCOPE_STREAM_QUEUE_RABBITMQ_EXCHANGE=${DATA_AGENT_AGENTSCOPE_STREAM_QUEUE_RABBITMQ_EXCHANGE:-agent.runtime.stream.events}
+      - DATA_AGENT_AGENTSCOPE_STREAM_QUEUE_ROCKETMQ_NAME_SERVER=${DATA_AGENT_AGENTSCOPE_STREAM_QUEUE_ROCKETMQ_NAME_SERVER:-rocketmq-namesrv:9876}
+      - DATA_AGENT_AGENTSCOPE_STREAM_QUEUE_ROCKETMQ_TOPIC=${DATA_AGENT_AGENTSCOPE_STREAM_QUEUE_ROCKETMQ_TOPIC:-agent-runtime-stream-events}
       - AI_DASHSCOPE_API_KEY=${AI_DASHSCOPE_API_KEY}
     ports:
       - "8065:8065"
@@ -56,7 +66,7 @@ services:
         condition: service_healthy
     networks:
       - app-network
-    restart: no
+    restart: on-failure
 
   # Vue前端服务
   frontend:
@@ -111,6 +121,104 @@ services:
       interval: 30s
       timeout: 10s
       retries: 3
+
+  # Kafka 流式事件队列，测试方式：
+  # DATA_AGENT_AGENTSCOPE_STREAM_QUEUE_TYPE=kafka docker compose --profile mq-kafka up --build
+  kafka:
+    image: apache/kafka:3.9.2
+    container_name: data-agent-kafka
+    profiles:
+      - mq-kafka
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093,EXTERNAL://:9094
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,EXTERNAL://localhost:19092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT,EXTERNAL:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: true
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+    ports:
+      - "19092:9094"
+    networks:
+      - app-network
+    healthcheck:
+      test: [ "CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list >/dev/null 2>&1" ]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+    restart: unless-stopped
+
+  # RabbitMQ 流式事件队列，测试方式：
+  # DATA_AGENT_AGENTSCOPE_STREAM_QUEUE_TYPE=rabbitmq docker compose --profile mq-rabbitmq up --build
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    container_name: data-agent-rabbitmq
+    profiles:
+      - mq-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    networks:
+      - app-network
+    healthcheck:
+      test: [ "CMD", "rabbitmq-diagnostics", "-q", "ping" ]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+    restart: unless-stopped
+
+  # RocketMQ NameServer，测试方式：
+  # DATA_AGENT_AGENTSCOPE_STREAM_QUEUE_TYPE=rocketmq docker compose --profile mq-rocketmq up --build
+  rocketmq-namesrv:
+    image: apache/rocketmq:5.3.0
+    container_name: data-agent-rocketmq-namesrv
+    profiles:
+      - mq-rocketmq
+    command: sh mqnamesrv
+    environment:
+      JAVA_OPT_EXT: "-server -Xms256m -Xmx256m -Xmn128m"
+    ports:
+      - "19876:9876"
+    networks:
+      - app-network
+    healthcheck:
+      test: [ "CMD-SHELL", "bash -lc ':</dev/tcp/localhost/9876'" ]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+    restart: unless-stopped
+
+  # RocketMQ Broker
+  rocketmq-broker:
+    image: apache/rocketmq:5.3.0
+    container_name: data-agent-rocketmq-broker
+    profiles:
+      - mq-rocketmq
+    command: sh mqbroker -n rocketmq-namesrv:9876
+    environment:
+      JAVA_OPT_EXT: "-server -Xms256m -Xmx256m -Xmn128m"
+    ports:
+      - "10909:10909"
+      - "10911:10911"
+    depends_on:
+      rocketmq-namesrv:
+        condition: service_healthy
+    networks:
+      - app-network
+    healthcheck:
+      test: [ "CMD-SHELL", "sh mqadmin clusterList -n rocketmq-namesrv:9876 >/dev/null 2>&1" ]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+    restart: unless-stopped
 
 volumes:
   data-agent-mysql-inner-data:

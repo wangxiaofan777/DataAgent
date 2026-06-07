@@ -27,6 +27,8 @@ import com.alibaba.cloud.ai.dataagent.agentscope.service.AgentScopeModelFactory;
 import com.alibaba.cloud.ai.dataagent.agentscope.service.AgentService;
 import com.alibaba.cloud.ai.dataagent.agentscope.session.AgentRuntimeRegistry;
 import com.alibaba.cloud.ai.dataagent.agentscope.session.AgentScopeNativeSessionService;
+import com.alibaba.cloud.ai.dataagent.agentscope.stream.AgentRuntimeSseConnectionRegistry;
+import com.alibaba.cloud.ai.dataagent.agentscope.stream.AgentRuntimeStreamEventBus;
 import com.alibaba.cloud.ai.dataagent.agentscope.template.AgentRunContext;
 import com.alibaba.cloud.ai.dataagent.agentscope.template.AgentRuntimeExtensions;
 import com.alibaba.cloud.ai.dataagent.agentscope.template.ManagedAgent;
@@ -72,9 +74,6 @@ import reactor.core.publisher.Mono;
 import reactor.core.publisher.Sinks;
 import reactor.core.scheduler.Schedulers;
 
-import static com.alibaba.cloud.ai.dataagent.constant.Constant.STREAM_EVENT_COMPLETE;
-import static com.alibaba.cloud.ai.dataagent.constant.Constant.STREAM_EVENT_ERROR;
-
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -84,8 +83,6 @@ public class AiAgentRuntimeServiceImpl implements AgentService {
 
 	private static final String ANSWER_EXPLAIN_MESSAGE_TYPE = "answer-explain";
 
-	private static final String STREAM_EVENT_MESSAGE = "message";
-
 	private static final String ROOT_SPAN_NAME = "data-agent.agent.run";
 
 	private static final String AGENT_STATUS_PUBLISHED = "published";
@@ -93,6 +90,10 @@ public class AiAgentRuntimeServiceImpl implements AgentService {
 	private static final String AGENT_STATUS_OFFLINE = "offline";
 
 	private final AgentRuntimeRegistry runtimeRegistry;
+
+	private final AgentRuntimeSseConnectionRegistry sseConnectionRegistry;
+
+	private final AgentRuntimeStreamEventBus streamEventBus;
 
 	private final ModelConfigDataService modelConfigDataService;
 
@@ -132,6 +133,7 @@ public class AiAgentRuntimeServiceImpl implements AgentService {
 		String runtimeRequestId = agentRequest.getRuntimeRequestId();
 		StreamTextTracker streamTextTracker = new StreamTextTracker();
 		runtimeRegistry.register(threadId, runtimeRequestId);
+		sseConnectionRegistry.register(threadId, runtimeRequestId, sink);
 		AgentRuntimeEventPublisher eventPublisher = response -> {
 			if (!runtimeRegistry.isActive(threadId, runtimeRequestId)) {
 				return;
@@ -140,23 +142,23 @@ public class AiAgentRuntimeServiceImpl implements AgentService {
 					&& StringUtils.hasText(response.getText())) {
 				streamTextTracker.record(response.getNodeName(), response.getText());
 			}
-			sink.tryEmitNext(ServerSentEvent.builder(response).event(STREAM_EVENT_MESSAGE).build());
+			streamEventBus.publishMessage(agentRequest, response);
 		};
 
 		Mono.fromCallable(() -> executeAgent(agentRequest, eventPublisher))
 			.doFinally(signalType -> runtimeRegistry.finish(threadId, runtimeRequestId))
 			.subscribeOn(Schedulers.boundedElastic())
-			.subscribe(result -> emitSuccess(sink, agentRequest, result, streamTextTracker),
-					error -> emitError(sink, agentRequest, error));
+			.subscribe(result -> emitSuccess(agentRequest, result, streamTextTracker),
+					error -> emitError(agentRequest, error));
 	}
 
 	@Override
 	public void stopStreamProcessing(String threadId, String runtimeRequestId) {
 		runtimeRegistry.markCancelled(threadId, runtimeRequestId);
+		streamEventBus.publishCancelled(threadId, runtimeRequestId);
 	}
 
-	private void emitSuccess(Sinks.Many<ServerSentEvent<AgentResponse>> sink, AgentRequest request, String result,
-			StreamTextTracker streamTextTracker) {
+	private void emitSuccess(AgentRequest request, String result, StreamTextTracker streamTextTracker) {
 		String threadId = request.getThreadId();
 		String runtimeRequestId = request.getRuntimeRequestId();
 		if (!runtimeRegistry.isActive(threadId, runtimeRequestId)) {
@@ -170,19 +172,16 @@ public class AiAgentRuntimeServiceImpl implements AgentService {
 				.textType(TextType.TEXT)
 				.text(result)
 				.build();
-			sink.tryEmitNext(ServerSentEvent.builder(response).event(STREAM_EVENT_MESSAGE).build());
+			streamEventBus.publishMessage(request, response);
 		}
-		sink.tryEmitNext(ServerSentEvent.builder(AgentResponse.complete(request.getAgentId(), threadId))
-			.event(STREAM_EVENT_COMPLETE)
-			.build());
-		sink.tryEmitComplete();
+		streamEventBus.publishComplete(request);
 	}
 
 	private boolean shouldEmitFinalResponse(String result, StreamTextTracker streamTextTracker) {
 		return StringUtils.hasText(result) && !streamTextTracker.containsFinalAnswer(result);
 	}
 
-	private void emitError(Sinks.Many<ServerSentEvent<AgentResponse>> sink, AgentRequest request, Throwable error) {
+	private void emitError(AgentRequest request, Throwable error) {
 		String threadId = request.getThreadId();
 		String runtimeRequestId = request.getRuntimeRequestId();
 		if (runtimeRegistry.isCancelled(threadId, runtimeRequestId)) {
@@ -193,10 +192,7 @@ public class AiAgentRuntimeServiceImpl implements AgentService {
 		log.error("AgentScope runtime failed, threadId={}", threadId, error);
 		if (runtimeRegistry.isActive(threadId, runtimeRequestId)) {
 			String message = error.getMessage() == null ? "AgentScope 运行失败。" : error.getMessage();
-			sink.tryEmitNext(ServerSentEvent.builder(AgentResponse.error(request.getAgentId(), threadId, message))
-				.event(STREAM_EVENT_ERROR)
-				.build());
-			sink.tryEmitComplete();
+			streamEventBus.publishError(request, message);
 		}
 	}
 
