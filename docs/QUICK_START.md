@@ -229,7 +229,7 @@ yarn dev
 如果希望直接通过容器启动完整开发环境，可以在项目根目录执行：
 
 ```bash
-docker compose -f docker-file/docker-compose.yml up -d --build
+./docker-file/scripts/local-package-compose.sh
 ```
 
 默认会启动：
@@ -238,22 +238,25 @@ docker compose -f docker-file/docker-compose.yml up -d --build
 - `backend`：管理端服务，访问 http://localhost:8065
 - `mysql`、`mysql-data`、`postgres-data`：示例数据和管理库依赖
 
-后端镜像由 `docker-file/Dockerfile-backend` 构建，只打包 `data-agent-management` 模块。Docker 构建阶段会跳过测试、JaCoCo 覆盖率检查和 Spotless 格式化检查，避免发布镜像构建被本地测试覆盖率或缺失 `.git` 目录阻断。
+脚本默认会重新本地打包后端 jar 和前端 `dist/`，再启动 Docker Compose 并按需重建运行镜像。Dockerfile 只复制本地产物生成运行镜像，避免在 Docker 容器内安装依赖和编译。需要跳过本地打包时，使用 `SKIP_LOCAL_PACKAGE=1`；需要按时间戳增量判断时，使用 `FORCE_LOCAL_PACKAGE=0`。
 
-如果只想验证后端镜像构建：
+如果只想生成本地产物，不启动 Compose：
 
 ```bash
-docker build --progress=plain -f docker-file/Dockerfile-backend .
+SKIP_COMPOSE=1 ./docker-file/scripts/local-package-compose.sh
 ```
+
+完整脚本参数、profile 说明、MQ/观测栈组合命令见 [Docker Compose 本地启动说明](DOCKER_COMPOSE.md)。
 
 ### 5.1 启动本地观测组件
 
 需要同时启动 AgentScope Studio 和 Langfuse 本地测试栈时，使用 `observability` profile：
 
 ```bash
+COMPOSE_PROFILES=observability \
 AGENTSCOPE_STUDIO_ENABLED=true \
 LANGFUSE_ENABLED=true \
-docker compose -f docker-file/docker-compose.yml --profile observability up -d --build
+./docker-file/scripts/local-package-compose.sh
 ```
 
 启动后常用地址：
@@ -267,12 +270,15 @@ docker compose -f docker-file/docker-compose.yml --profile observability up -d -
 不启用 `observability` profile 时，前端仍可正常启动。此时“观测中心”页面中的 Studio 内嵌区域不可用，但不会影响智能体列表、模型配置、数据源配置和普通问答。
 
 更多 Trace、AgentScope Studio 和 Langfuse 用法见 [高级功能 - 可观测性](ADVANCED_FEATURES.md#observability)。
+更多 Docker Compose profile 用法见 [Docker Compose 本地启动说明](DOCKER_COMPOSE.md#profile-说明)。
 
 ### 5.2 Docker Compose 排障
 
-- 如果后端镜像构建失败，先执行 `docker build --progress=plain -f docker-file/Dockerfile-backend .` 查看 Maven 的完整错误。
-- 如果看到 `jacoco:check` 覆盖率错误，确认 Dockerfile 中 Maven 命令包含 `-Djacoco.skip=true`。
-- 如果看到 Spotless 找不到 git 仓库，确认 Maven 命令包含 `-Dspotless.skip=true`。
+- 如果后端本地打包失败，先执行 `SKIP_COMPOSE=1 ./docker-file/scripts/local-package-compose.sh` 查看 Maven 的完整错误。
+- 如果前端依赖缺失或锁文件变更，脚本会自动执行 `npm ci`；默认命令会重新打包前端。
+- 如果想强制重新构建 Docker 镜像，设置 `FORCE_IMAGE_BUILD=1 ./docker-file/scripts/local-package-compose.sh`。
+- 如果只想重新启动容器并复用已有本地产物，设置 `SKIP_LOCAL_PACKAGE=1 ./docker-file/scripts/local-package-compose.sh`。
+- 如果想恢复按时间戳增量打包，设置 `FORCE_LOCAL_PACKAGE=0 ./docker-file/scripts/local-package-compose.sh`。
 - 如果前端 nginx 报 `host not found in upstream "agentscope-studio"`，确认使用的是最新 `docker-file/config/nginx.conf`；Studio 是可选服务，nginx 配置应在请求 `/studio/` 时再解析它。
 - 如果 `docker compose config` 提示 `AI_DASHSCOPE_API_KEY` 为空，这是环境变量警告，不会阻止页面启动；执行依赖模型的问答前再配置模型即可。
 

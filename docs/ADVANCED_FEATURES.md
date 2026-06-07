@@ -460,16 +460,19 @@ DataAgent 通过 AgentScope tracing 和 OpenTelemetry 记录智能体运行链�
 普通启动不会拉起 Studio 和 Langfuse：
 
 ```bash
-docker compose -f docker-file/docker-compose.yml up -d --build
+./docker-file/scripts/local-package-compose.sh
 ```
 
 如需本地观测栈，启用 `observability` profile：
 
 ```bash
+COMPOSE_PROFILES=observability \
 AGENTSCOPE_STUDIO_ENABLED=true \
 LANGFUSE_ENABLED=true \
-docker compose -f docker-file/docker-compose.yml --profile observability up -d --build
+./docker-file/scripts/local-package-compose.sh
 ```
+
+更多 profile 和队列组件启动方式见 [Docker Compose 本地启动说明](DOCKER_COMPOSE.md)。
 
 启动后常用地址：
 

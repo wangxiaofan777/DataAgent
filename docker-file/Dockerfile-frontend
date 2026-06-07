@@ -12,29 +12,11 @@
 #See the License for the specific language governing permissions and
 #limitations under the License.
 
-# 构建阶段
-FROM node:20-alpine AS builder
-
-WORKDIR /app
-
-# 复制源代码
-COPY data-agent-frontend .
-
-# 安装依赖
-RUN npm install
-
-# 构建生产版本
-RUN npm run build
-
-
-# 运行阶段
 FROM nginx:alpine
 
-# 复制构建结果到nginx目录
-COPY --from=builder /app/dist /usr/share/nginx/html
+# The static files are produced locally by docker-file/scripts/local-package-compose.sh.
+COPY data-agent-frontend/dist/ /usr/share/nginx/html
 
-# 暴露端口
 EXPOSE 3000
 
-# 启动nginx
 CMD ["nginx", "-g", "daemon off;"]

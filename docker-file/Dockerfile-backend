@@ -12,29 +12,12 @@
 #See the License for the specific language governing permissions and
 #limitations under the License.
 
-FROM eclipse-temurin:17-jdk-jammy AS build
+FROM eclipse-temurin:17-jre-jammy
 
 WORKDIR /app
 
-# 安装所需的软件
-RUN apt update && apt install -y --no-install-recommends maven git && rm -rf /var/lib/apt/lists/*
-
-
-# 复制本地代码到构建容器
-COPY . /app/DataAgent
-
-# 配置Maven国内镜像源，加速构建
-COPY docker-file/config/aliyun-settings.xml /app/DataAgent/aliyun-settings.xml
-
-# 进入项目目录并构建后端运行包；Docker 镜像构建不需要 install 到本地仓库，也不需要执行覆盖率检查。
-WORKDIR /app/DataAgent
-RUN mvn -pl data-agent-management -am package -DskipTests -Djacoco.skip=true -Dspotless.skip=true -s ./aliyun-settings.xml
-
-FROM eclipse-temurin:17-jdk-jammy
-
-WORKDIR /app
-
-COPY --from=build /app/DataAgent/data-agent-management/target/spring-ai-alibaba-data-agent-management-1.0.0-SNAPSHOT.jar /app/app.jar
+# The jar is produced locally by docker-file/scripts/local-package-compose.sh.
+COPY data-agent-management/target/*.jar /app/app.jar
 
 RUN apt update && apt install -y --no-install-recommends python3 && rm -rf /var/lib/apt/lists/*
 

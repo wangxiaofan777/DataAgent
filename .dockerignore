@@ -1,16 +1,11 @@
-.git
-.idea
-.vscode
-.DS_Store
+# Docker images are runtime-only. Local artifacts are produced by
+# docker-file/scripts/local-package-compose.sh before Docker build starts.
+**
 
-**/target
-**/node_modules
-**/dist
-**/coverage
+!data-agent-management/
+!data-agent-management/target/
+!data-agent-management/target/*.jar
 
-*.log
-*.tmp
-*.swp
-
-~
-~/
+!data-agent-frontend/
+!data-agent-frontend/dist/
+!data-agent-frontend/dist/**

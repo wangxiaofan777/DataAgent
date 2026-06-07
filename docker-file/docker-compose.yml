@@ -13,6 +13,8 @@
 #limitations under the License.
 
 services:
+  # 前后端镜像依赖本地产物；推荐从仓库根目录执行：
+  # ./docker-file/scripts/local-package-compose.sh
   # MySQL数据库
   mysql:
     image: mysql:8.0
@@ -33,6 +35,7 @@ services:
 
   # 后端服务
   backend:
+    image: saa-data-agent-backend:1.0.0-SNAPSHOT
     build:
       context: ..
       dockerfile: ./docker-file/Dockerfile-backend
@@ -94,6 +97,7 @@ services:
 
   # Vue前端服务
   frontend:
+    image: saa-data-agent-frontend:1.0.0-SNAPSHOT
     build:
       context: ..
       dockerfile: ./docker-file/Dockerfile-frontend
@@ -111,7 +115,7 @@ services:
     restart: unless-stopped
 
   # AgentScope Studio，可视化调试 Agent 执行过程：
-  # AGENTSCOPE_STUDIO_ENABLED=true docker compose --profile observability up --build
+  # COMPOSE_PROFILES=observability AGENTSCOPE_STUDIO_ENABLED=true ./docker-file/scripts/local-package-compose.sh
   agentscope-studio:
     build:
       context: https://github.com/agentscope-ai/agentscope-studio.git
@@ -127,7 +131,7 @@ services:
     restart: unless-stopped
 
   # Langfuse 本地测试栈，完整启动示例：
-  # LANGFUSE_ENABLED=true docker compose --profile observability up --build
+  # COMPOSE_PROFILES=observability LANGFUSE_ENABLED=true ./docker-file/scripts/local-package-compose.sh
   langfuse-worker:
     image: docker.io/langfuse/langfuse-worker:3
     container_name: data-agent-langfuse-worker
@@ -327,7 +331,7 @@ services:
       retries: 3
 
   # Kafka 流式事件队列，测试方式：
-  # DATA_AGENT_AGENTSCOPE_STREAM_QUEUE_TYPE=kafka docker compose --profile mq-kafka up --build
+  # COMPOSE_PROFILES=mq-kafka DATA_AGENT_AGENTSCOPE_STREAM_QUEUE_TYPE=kafka ./docker-file/scripts/local-package-compose.sh
   kafka:
     image: apache/kafka:3.9.2
     container_name: data-agent-kafka
@@ -358,7 +362,7 @@ services:
     restart: unless-stopped
 
   # RabbitMQ 流式事件队列，测试方式：
-  # DATA_AGENT_AGENTSCOPE_STREAM_QUEUE_TYPE=rabbitmq docker compose --profile mq-rabbitmq up --build
+  # COMPOSE_PROFILES=mq-rabbitmq DATA_AGENT_AGENTSCOPE_STREAM_QUEUE_TYPE=rabbitmq ./docker-file/scripts/local-package-compose.sh
   rabbitmq:
     image: rabbitmq:3.13-management
     container_name: data-agent-rabbitmq
@@ -380,7 +384,7 @@ services:
     restart: unless-stopped
 
   # RocketMQ NameServer，测试方式：
-  # DATA_AGENT_AGENTSCOPE_STREAM_QUEUE_TYPE=rocketmq docker compose --profile mq-rocketmq up --build
+  # COMPOSE_PROFILES=mq-rocketmq DATA_AGENT_AGENTSCOPE_STREAM_QUEUE_TYPE=rocketmq ./docker-file/scripts/local-package-compose.sh
   rocketmq-namesrv:
     image: apache/rocketmq:5.3.0
     container_name: data-agent-rocketmq-namesrv

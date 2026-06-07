@@ -229,7 +229,7 @@ After successful startup, access http://localhost:3000
 To start the full local development environment with containers, run this from the repository root:
 
 ```bash
-docker compose -f docker-file/docker-compose.yml up -d --build
+./docker-file/scripts/local-package-compose.sh
 ```
 
 The default stack starts:
@@ -238,22 +238,25 @@ The default stack starts:
 - `backend`: Management backend at http://localhost:8065
 - `mysql`, `mysql-data`, `postgres-data`: Management and sample data dependencies
 
-The backend image is built from `docker-file/Dockerfile-backend` and packages only the `data-agent-management` module. During Docker image builds, tests, JaCoCo coverage checks, and Spotless formatting checks are skipped so release image builds are not blocked by local coverage data or the missing `.git` directory in the Docker context.
+The script rebuilds the backend jar and frontend `dist/` locally by default, then starts Docker Compose and rebuilds runtime images when needed. The Dockerfiles only copy local build artifacts into runtime images, avoiding dependency installation and compilation inside Docker. Use `SKIP_LOCAL_PACKAGE=1` to skip local packaging, or `FORCE_LOCAL_PACKAGE=0` to use timestamp-based incremental packaging.
 
-To verify only the backend image build:
+To produce local artifacts without starting Compose:
 
 ```bash
-docker build --progress=plain -f docker-file/Dockerfile-backend .
+SKIP_COMPOSE=1 ./docker-file/scripts/local-package-compose.sh
 ```
+
+For complete script options, profile explanations, and MQ / observability command combinations, see [Docker Compose Local Startup Guide](DOCKER_COMPOSE-en.md).
 
 ### 5.1 Start Local Observability Components
 
 To start AgentScope Studio and the local Langfuse test stack, enable the `observability` profile:
 
 ```bash
+COMPOSE_PROFILES=observability \
 AGENTSCOPE_STUDIO_ENABLED=true \
 LANGFUSE_ENABLED=true \
-docker compose -f docker-file/docker-compose.yml --profile observability up -d --build
+./docker-file/scripts/local-package-compose.sh
 ```
 
 Common URLs after startup:
@@ -267,12 +270,15 @@ Common URLs after startup:
 If the `observability` profile is not enabled, the frontend still starts normally. The embedded Studio area in Observability Center will be unavailable, but agent listing, model configuration, data source configuration, and normal chat are not affected.
 
 For Trace, AgentScope Studio, and Langfuse usage, see [Advanced Features - Observability](ADVANCED_FEATURES-en.md#observability).
+For more Docker Compose profile usage, see [Docker Compose Local Startup Guide](DOCKER_COMPOSE-en.md#profiles).
 
 ### 5.2 Docker Compose Troubleshooting
 
-- If backend image build fails, run `docker build --progress=plain -f docker-file/Dockerfile-backend .` to inspect the full Maven error.
-- If you see a `jacoco:check` coverage failure, confirm the Dockerfile Maven command includes `-Djacoco.skip=true`.
-- If Spotless cannot find a git repository, confirm the Maven command includes `-Dspotless.skip=true`.
+- If backend local packaging fails, run `SKIP_COMPOSE=1 ./docker-file/scripts/local-package-compose.sh` to inspect the full Maven error.
+- If frontend dependencies are missing or the lockfile changed, the script runs `npm ci` automatically. The default command rebuilds the frontend.
+- To force Docker image rebuilds, run `FORCE_IMAGE_BUILD=1 ./docker-file/scripts/local-package-compose.sh`.
+- To restart containers while reusing existing local artifacts, run `SKIP_LOCAL_PACKAGE=1 ./docker-file/scripts/local-package-compose.sh`.
+- To restore timestamp-based incremental packaging, run `FORCE_LOCAL_PACKAGE=0 ./docker-file/scripts/local-package-compose.sh`.
 - If frontend nginx reports `host not found in upstream "agentscope-studio"`, confirm you are using the latest `docker-file/config/nginx.conf`. Studio is optional, and nginx should resolve it only when `/studio/` is requested.
 - If `docker compose config` warns that `AI_DASHSCOPE_API_KEY` is empty, it is only an environment variable warning. The page can still start; configure a model before running model-dependent chat.
 

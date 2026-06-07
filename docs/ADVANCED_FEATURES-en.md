@@ -461,16 +461,19 @@ If the dialog says there is no recent trace, the session has not completed a cha
 The default startup does not start Studio or Langfuse:
 
 ```bash
-docker compose -f docker-file/docker-compose.yml up -d --build
+./docker-file/scripts/local-package-compose.sh
 ```
 
 Enable the `observability` profile for the local observability stack:
 
 ```bash
+COMPOSE_PROFILES=observability \
 AGENTSCOPE_STUDIO_ENABLED=true \
 LANGFUSE_ENABLED=true \
-docker compose -f docker-file/docker-compose.yml --profile observability up -d --build
+./docker-file/scripts/local-package-compose.sh
 ```
+
+For more profile and queue startup commands, see [Docker Compose Local Startup Guide](DOCKER_COMPOSE-en.md).
 
 Common URLs after startup:
 
