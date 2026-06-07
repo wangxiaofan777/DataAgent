@@ -51,6 +51,7 @@ public class SqlServerJdbcDdl extends AbstractJdbcDdl {
 	private static final Logger log = LoggerFactory.getLogger(SqlServerJdbcDdl.class);
 
 	@Override
+	@SuppressWarnings("deprecation")
 	public List<DatabaseInfoBO> showDatabases(Connection connection) {
 		String sql = "SELECT name FROM sys.databases WHERE database_id > 4;";
 		List<DatabaseInfoBO> databaseInfoList = Lists.newArrayList();

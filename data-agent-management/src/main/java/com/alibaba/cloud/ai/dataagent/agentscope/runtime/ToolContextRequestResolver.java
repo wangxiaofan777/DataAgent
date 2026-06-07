@@ -16,7 +16,7 @@
 package com.alibaba.cloud.ai.dataagent.agentscope.runtime;
 
 import com.alibaba.cloud.ai.dataagent.agentscope.dto.AgentRequest;
-import io.agentscope.core.tool.ToolExecutionContext;
+import io.agentscope.core.agent.RuntimeContext;
 import java.util.Map;
 import org.springframework.ai.chat.model.ToolContext;
 import org.springframework.lang.Nullable;
@@ -37,13 +37,16 @@ public final class ToolContextRequestResolver {
 		if (graphRequest instanceof AgentRequest request) {
 			return request;
 		}
-		Object agentScopeContext = context.get("agentScopeContext");
-		if (agentScopeContext instanceof ToolExecutionContext toolExecutionContext) {
-			AgentRequest request = toolExecutionContext.get("graphRequest", AgentRequest.class);
+		Object agentScopeContext = context.get("agentScopeRuntimeContext");
+		if (agentScopeContext == null) {
+			agentScopeContext = context.get("agentScopeContext");
+		}
+		if (agentScopeContext instanceof RuntimeContext runtimeContext) {
+			AgentRequest request = runtimeContext.get("graphRequest", AgentRequest.class);
 			if (request != null) {
 				return request;
 			}
-			AgentRequest metadataRequest = fromMetadata(toolExecutionContext.get(AgentRuntimeRequestMetadata.class));
+			AgentRequest metadataRequest = fromMetadata(runtimeContext.get(AgentRuntimeRequestMetadata.class));
 			if (metadataRequest != null) {
 				return metadataRequest;
 			}

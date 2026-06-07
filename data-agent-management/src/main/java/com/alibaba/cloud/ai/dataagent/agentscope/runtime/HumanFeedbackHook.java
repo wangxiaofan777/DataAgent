@@ -28,6 +28,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import org.springframework.util.StringUtils;
 import reactor.core.publisher.Mono;
 
+@SuppressWarnings({ "deprecation", "removal" })
 public class HumanFeedbackHook implements Hook {
 
 	private final boolean pauseAfterPlanning;

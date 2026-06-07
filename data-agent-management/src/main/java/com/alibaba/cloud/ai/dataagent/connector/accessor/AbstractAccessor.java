@@ -41,6 +41,7 @@ import java.util.List;
  */
 @Slf4j
 @AllArgsConstructor
+@SuppressWarnings("deprecation")
 public abstract class AbstractAccessor implements Accessor {
 
 	private final DdlFactory ddlFactory;

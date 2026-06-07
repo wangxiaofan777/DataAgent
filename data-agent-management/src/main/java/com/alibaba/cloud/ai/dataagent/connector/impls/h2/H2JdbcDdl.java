@@ -41,6 +41,7 @@ import static com.alibaba.cloud.ai.dataagent.util.ColumnTypeUtil.wrapType;
 public class H2JdbcDdl extends AbstractJdbcDdl {
 
 	@Override
+	@SuppressWarnings("deprecation")
 	public List<DatabaseInfoBO> showDatabases(Connection connection) {
 		String sql = "SELECT CATALOG_NAME FROM INFORMATION_SCHEMA.INFORMATION_SCHEMA_CATALOG_NAME;";
 		List<DatabaseInfoBO> databaseInfoList = Lists.newArrayList();

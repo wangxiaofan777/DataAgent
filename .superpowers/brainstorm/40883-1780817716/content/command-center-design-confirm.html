@@ -1,0 +1,104 @@
+<h2>Command Center 设计确认稿</h2>
+<p class="subtitle">这不是最终实现截图，而是落地规则。请确认整体设计是否可以进入设计文档阶段。</p>
+
+<div class="section">
+  <h3>1. 视觉系统</h3>
+  <div class="mockup">
+    <div class="mockup-header">设计语言：深色指挥台 + 高亮状态色 + 浅色内容面板</div>
+    <div class="mockup-body">
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;font-family:Inter,system-ui,sans-serif">
+        <div style="border-radius:18px;background:#10231f;color:#ecfdf5;padding:18px;min-height:112px">
+          <div style="font-size:12px;color:#9ee7c5;margin-bottom:10px">Shell / Header</div>
+          <div style="font-size:24px;font-weight:950">#10231F</div>
+          <div style="font-size:12px;color:#9ee7c5;margin-top:6px">用于顶部导航、运行侧栏、强状态背景</div>
+        </div>
+        <div style="border-radius:18px;background:#d7ff62;color:#10231f;padding:18px;min-height:112px">
+          <div style="font-size:12px;color:#425200;margin-bottom:10px">Signal Accent</div>
+          <div style="font-size:24px;font-weight:950">#D7FF62</div>
+          <div style="font-size:12px;color:#425200;margin-top:6px">用于主按钮、激活态、处理中状态</div>
+        </div>
+        <div style="border-radius:18px;background:#f4fff0;color:#10231f;padding:18px;min-height:112px;border:1px solid #dbe9d8">
+          <div style="font-size:12px;color:#557069;margin-bottom:10px">Surface</div>
+          <div style="font-size:24px;font-weight:950">#F4FFF0</div>
+          <div style="font-size:12px;color:#557069;margin-top:6px">用于页面内容区、列表卡片和表单底色</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p>全局变量会集中到 `src/styles/global.css`，减少页面局部硬编码颜色。Element Plus 组件不重写交互逻辑，只统一边框、圆角、按钮、卡片和表格密度。</p>
+</div>
+
+<div class="section">
+  <h3>2. 页面改造边界</h3>
+  <div class="options" data-multiselect>
+    <div class="option" data-choice="layout-shell" onclick="toggleSelect(this)">
+      <div class="letter">A</div>
+      <div class="content">
+        <h3>BaseLayout</h3>
+        <p>顶部导航改成深色 command bar，增加模块感和当前页面状态。内容区统一最大宽度、背景光斑和页面进入动效。</p>
+      </div>
+    </div>
+    <div class="option" data-choice="agent-list" onclick="toggleSelect(this)">
+      <div class="letter">B</div>
+      <div class="content">
+        <h3>AgentList</h3>
+        <p>重做头部统计、筛选条、智能体卡片。卡片更强调状态、数据源/更新时间，删除按钮保留但降低误触风险。</p>
+      </div>
+    </div>
+    <div class="option" data-choice="agent-run" onclick="toggleSelect(this)">
+      <div class="letter">C</div>
+      <div class="content">
+        <h3>AgentRun + ChatSessionSidebar</h3>
+        <p>左侧会话栏深色化；聊天区改为浅色 canvas；流式响应、报告、数据来源按钮用更清晰的处理中状态和卡片层级。</p>
+      </div>
+    </div>
+    <div class="option" data-choice="model-config" onclick="toggleSelect(this)">
+      <div class="letter">D</div>
+      <div class="content">
+        <h3>ModelConfig / Create / Detail</h3>
+        <p>模型配置表格和表单弹窗统一视觉；创建和详情页做轻量统一，不在本轮改业务结构。</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>3. 实施与验证</h3>
+  <div class="pros-cons">
+    <div class="pros">
+      <h4>会做</h4>
+      <ul>
+        <li>保留 Vue 3 + Element Plus 架构，不引入新 UI 框架。</li>
+        <li>优先改样式和模板结构，避免改接口和服务层。</li>
+        <li>确保桌面和移动端可用，重点检查运行页高度和滚动。</li>
+        <li>跑 `npm run build`，必要时补跑 `npm run lint:check`。</li>
+      </ul>
+    </div>
+    <div class="cons">
+      <h4>不会做</h4>
+      <ul>
+        <li>不改后端 API。</li>
+        <li>不重写全部组件，不处理所有历史 inline style。</li>
+        <li>不做登录、权限、主题切换等新功能。</li>
+        <li>不把视觉稿做成无法维护的纯 CSS hack。</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="options">
+  <div class="option" data-choice="design-approved" onclick="toggleSelect(this)">
+    <div class="letter">✓</div>
+    <div class="content">
+      <h3>确认这个设计</h3>
+      <p>我会把它写成设计文档，然后进入实现计划。</p>
+    </div>
+  </div>
+  <div class="option" data-choice="design-needs-adjustment" onclick="toggleSelect(this)">
+    <div class="letter">?</div>
+    <div class="content">
+      <h3>需要调整</h3>
+      <p>如果你觉得颜色太重、运行页优先级不对、或希望更像当前浅色后台，请先提出。</p>
+    </div>
+  </div>
+</div>

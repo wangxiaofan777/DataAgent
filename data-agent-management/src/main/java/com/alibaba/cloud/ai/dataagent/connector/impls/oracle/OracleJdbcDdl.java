@@ -57,6 +57,7 @@ public class OracleJdbcDdl extends AbstractJdbcDdl {
 	}
 
 	@Override
+	@SuppressWarnings("deprecation")
 	public List<DatabaseInfoBO> showDatabases(Connection connection) {
 		// Oracle 中 schema 等同于用户
 		String sql = "SELECT USERNAME FROM ALL_USERS ORDER BY USERNAME";

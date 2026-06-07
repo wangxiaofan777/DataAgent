@@ -62,6 +62,50 @@ spring:
           public-key: ${LANGFUSE_PUBLIC_KEY:}
           secret-key: ${LANGFUSE_SECRET_KEY:}
         agentscope:
+          runtime:
+            memory:
+              enabled: ${AGENTSCOPE_MEMORY_ENABLED:true}
+              native-session-enabled: ${AGENTSCOPE_NATIVE_SESSION_ENABLED:true}
+              user-id: ${AGENTSCOPE_MEMORY_USER_ID:}
+              cross-session:
+                enabled: ${AGENTSCOPE_CROSS_SESSION_MEMORY_ENABLED:true}
+                max-sessions: ${AGENTSCOPE_CROSS_SESSION_MEMORY_MAX_SESSIONS:3}
+                max-messages-per-session: ${AGENTSCOPE_CROSS_SESSION_MEMORY_MAX_MESSAGES:6}
+                max-characters: ${AGENTSCOPE_CROSS_SESSION_MEMORY_MAX_CHARS:4000}
+              long-term:
+                enabled: ${AGENTSCOPE_LONG_TERM_MEMORY_ENABLED:false}
+                provider: ${AGENTSCOPE_LONG_TERM_MEMORY_PROVIDER:NONE}
+                mode: ${AGENTSCOPE_LONG_TERM_MEMORY_MODE:BOTH}
+                async-record: ${AGENTSCOPE_LONG_TERM_MEMORY_ASYNC_RECORD:true}
+                api-base-url: ${AGENTSCOPE_LONG_TERM_MEMORY_API_BASE_URL:}
+                api-key: ${AGENTSCOPE_LONG_TERM_MEMORY_API_KEY:}
+                user-id: ${AGENTSCOPE_LONG_TERM_MEMORY_USER_ID:}
+                run-name: ${AGENTSCOPE_LONG_TERM_MEMORY_RUN_NAME:}
+                memory-library-id: ${AGENTSCOPE_LONG_TERM_MEMORY_LIBRARY_ID:}
+                project-id: ${AGENTSCOPE_LONG_TERM_MEMORY_PROJECT_ID:}
+                profile-schema: ${AGENTSCOPE_LONG_TERM_MEMORY_PROFILE_SCHEMA:}
+            harness:
+              enabled: ${AGENTSCOPE_HARNESS_ENABLED:true}
+              workspace: ${AGENTSCOPE_HARNESS_WORKSPACE:./.agentscope/workspace}
+              plan-mode-enabled: ${AGENTSCOPE_HARNESS_PLAN_MODE_ENABLED:true}
+              task-list-enabled: ${AGENTSCOPE_HARNESS_TASK_LIST_ENABLED:true}
+              memory-tools-enabled: ${AGENTSCOPE_HARNESS_MEMORY_TOOLS_ENABLED:true}
+              memory-hooks-enabled: ${AGENTSCOPE_HARNESS_MEMORY_HOOKS_ENABLED:true}
+              workspace-context-enabled: ${AGENTSCOPE_HARNESS_WORKSPACE_CONTEXT_ENABLED:true}
+              at-path-expansion-enabled: ${AGENTSCOPE_HARNESS_AT_PATH_EXPANSION_ENABLED:false}
+              filesystem-tools-enabled: ${AGENTSCOPE_HARNESS_FILESYSTEM_TOOLS_ENABLED:false}
+              shell-tool-enabled: ${AGENTSCOPE_HARNESS_SHELL_TOOL_ENABLED:false}
+              subagents-enabled: ${AGENTSCOPE_HARNESS_SUBAGENTS_ENABLED:false}
+              dynamic-subagents-enabled: ${AGENTSCOPE_HARNESS_DYNAMIC_SUBAGENTS_ENABLED:false}
+              dynamic-skills-enabled: ${AGENTSCOPE_HARNESS_DYNAMIC_SKILLS_ENABLED:false}
+              default-workspace-skills-enabled: ${AGENTSCOPE_HARNESS_DEFAULT_WORKSPACE_SKILLS_ENABLED:false}
+              tools-config-enabled: ${AGENTSCOPE_HARNESS_TOOLS_CONFIG_ENABLED:false}
+              agent-tracing-log-enabled: ${AGENTSCOPE_HARNESS_AGENT_TRACING_LOG_ENABLED:true}
+              max-context-tokens: ${AGENTSCOPE_HARNESS_MAX_CONTEXT_TOKENS:8000}
+              compaction:
+                enabled: ${AGENTSCOPE_HARNESS_COMPACTION_ENABLED:true}
+                trigger-messages: ${AGENTSCOPE_HARNESS_COMPACTION_TRIGGER_MESSAGES:40}
+                keep-messages: ${AGENTSCOPE_HARNESS_COMPACTION_KEEP_MESSAGES:12}
           observability:
             enabled: ${AGENTSCOPE_OBSERVABILITY_ENABLED:true}
             use-langfuse-tracer: ${AGENTSCOPE_OBSERVABILITY_USE_LANGFUSE_TRACER:true}
@@ -84,4 +128,3 @@ logging:
     com.alibaba.cloud.ai.dataagent.aiagent: debug
     com.alibaba.cloud.ai.mapper: debug
     org.springframework.jdbc: debug
-

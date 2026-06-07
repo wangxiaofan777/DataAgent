@@ -18,11 +18,11 @@ package com.alibaba.cloud.ai.dataagent.agentscope.runtime;
 import com.alibaba.cloud.ai.dataagent.agentscope.dto.AgentRequest;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import io.agentscope.core.agent.RuntimeContext;
 import io.agentscope.core.message.TextBlock;
 import io.agentscope.core.message.ToolResultBlock;
 import io.agentscope.core.tool.AgentTool;
 import io.agentscope.core.tool.ToolCallParam;
-import io.agentscope.core.tool.ToolExecutionContext;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
@@ -85,14 +85,15 @@ public class SpringToolCallbackAgentAdapter implements AgentTool {
 
 	private ToolContext toToolContext(ToolCallParam toolCallParam) {
 		Map<String, Object> contextMap = new LinkedHashMap<>();
-		if (toolCallParam.getContext() != null) {
-			contextMap.put("agentScopeContext", toolCallParam.getContext());
-			ToolExecutionContext toolExecutionContext = toolCallParam.getContext();
-			AgentRequest agentRequest = toolExecutionContext.get("agentRequest", AgentRequest.class);
+		RuntimeContext runtimeContext = toolCallParam.getRuntimeContext();
+		if (runtimeContext != null) {
+			contextMap.put("agentScopeRuntimeContext", runtimeContext);
+			contextMap.put("agentScopeContext", runtimeContext);
+			AgentRequest agentRequest = runtimeContext.get("graphRequest", AgentRequest.class);
 			if (agentRequest != null) {
 				contextMap.put("graphRequest", agentRequest);
 			}
-			AgentRuntimeRequestMetadata requestMetadata = toolExecutionContext.get(AgentRuntimeRequestMetadata.class);
+			AgentRuntimeRequestMetadata requestMetadata = runtimeContext.get(AgentRuntimeRequestMetadata.class);
 			if (requestMetadata != null) {
 				contextMap.put("runtimeRequestMetadata", requestMetadata);
 			}

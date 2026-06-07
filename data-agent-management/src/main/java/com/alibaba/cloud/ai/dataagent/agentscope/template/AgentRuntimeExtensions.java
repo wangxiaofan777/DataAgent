@@ -15,25 +15,33 @@
  */
 package com.alibaba.cloud.ai.dataagent.agentscope.template;
 
+import io.agentscope.core.agent.RuntimeContext;
 import io.agentscope.core.hook.Hook;
-import io.agentscope.core.memory.Memory;
+import io.agentscope.core.memory.LongTermMemory;
+import io.agentscope.core.memory.LongTermMemoryMode;
+import io.agentscope.core.session.Session;
 import io.agentscope.core.skill.SkillBox;
-import io.agentscope.core.tool.ToolExecutionContext;
+import io.agentscope.core.state.SessionKey;
 import io.agentscope.core.tool.Toolkit;
 import java.util.List;
 import java.util.Map;
 
-public record AgentRuntimeExtensions(Toolkit toolkit, Memory memory, ToolExecutionContext toolExecutionContext,
-		List<Hook> hooks, Map<String, Object> attributes, SkillBox skillBox, String skillInstructions) {
+@SuppressWarnings({ "deprecation", "removal" })
+public record AgentRuntimeExtensions(Toolkit toolkit, Session session, SessionKey sessionKey,
+		RuntimeContext runtimeContext, List<Hook> hooks, Map<String, Object> attributes, SkillBox skillBox,
+		String skillInstructions, String crossSessionMemoryPrompt, LongTermMemory longTermMemory,
+		LongTermMemoryMode longTermMemoryMode, boolean longTermMemoryAsyncRecord) {
 
-	private static final AgentRuntimeExtensions EMPTY = new AgentRuntimeExtensions(null, null,
-			ToolExecutionContext.empty(), List.of(), Map.of(), null, "");
+	private static final AgentRuntimeExtensions EMPTY = new AgentRuntimeExtensions(null, null, null,
+			RuntimeContext.empty(), List.of(), Map.of(), null, "", "", null, LongTermMemoryMode.BOTH, true);
 
 	public AgentRuntimeExtensions {
-		toolExecutionContext = toolExecutionContext == null ? ToolExecutionContext.empty() : toolExecutionContext;
+		runtimeContext = runtimeContext == null ? RuntimeContext.empty() : runtimeContext;
 		hooks = hooks == null ? List.of() : List.copyOf(hooks);
 		attributes = attributes == null ? Map.of() : Map.copyOf(attributes);
 		skillInstructions = skillInstructions == null ? "" : skillInstructions;
+		crossSessionMemoryPrompt = crossSessionMemoryPrompt == null ? "" : crossSessionMemoryPrompt;
+		longTermMemoryMode = longTermMemoryMode == null ? LongTermMemoryMode.BOTH : longTermMemoryMode;
 	}
 
 	public static AgentRuntimeExtensions empty() {

@@ -376,7 +376,7 @@ public class DatasourceExplorerService {
 	private Statement parseSingleSelectStatement(String sql) {
 		List<Statement> statements;
 		try {
-			statements = CCJSqlParserUtil.parseStatements(sql).getStatements();
+			statements = CCJSqlParserUtil.parseStatements(sql);
 		}
 		catch (Exception ex) {
 			throw new IllegalArgumentException("SQL 解析失败，请检查语法后重试", ex);
@@ -1083,10 +1083,8 @@ public class DatasourceExplorerService {
 			validateExpression(plainSelect.getWhere(), scope, cteNames, "WHERE", Set.of());
 			validateExpression(plainSelect.getHaving(), scope, cteNames, "HAVING", selectAliases);
 			validateExpression(plainSelect.getQualify(), scope, cteNames, "QUALIFY", selectAliases);
-			if (plainSelect.getGroupBy() != null && plainSelect.getGroupBy().getGroupByExpressions() != null) {
-				for (Object groupByExpression : Optional
-					.ofNullable(plainSelect.getGroupBy().getGroupByExpressions().getExpressions())
-					.orElse(List.of())) {
+			if (plainSelect.getGroupBy() != null && plainSelect.getGroupBy().getGroupByExpressionList() != null) {
+				for (Object groupByExpression : plainSelect.getGroupBy().getGroupByExpressionList()) {
 					if (groupByExpression instanceof Expression expression) {
 						validateExpression(expression, scope, cteNames, "GROUP BY", selectAliases);
 					}

@@ -32,6 +32,7 @@ import org.springframework.context.annotation.Primary;
 @Configuration
 @RequiredArgsConstructor
 @EnableConfigurationProperties(AgentScopeObservabilityProperties.class)
+@SuppressWarnings({ "deprecation", "removal" })
 public class AgentScopeTracingConfiguration implements SmartInitializingSingleton {
 
 	private final AgentScopeObservabilityProperties properties;

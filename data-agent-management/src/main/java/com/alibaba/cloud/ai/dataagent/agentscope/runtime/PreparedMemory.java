@@ -15,8 +15,22 @@
  */
 package com.alibaba.cloud.ai.dataagent.agentscope.runtime;
 
-import io.agentscope.core.memory.InMemoryMemory;
+import io.agentscope.core.session.Session;
+import io.agentscope.core.state.SessionKey;
+import org.springframework.util.StringUtils;
 
-public record PreparedMemory(InMemoryMemory memory, boolean loadedFromNative) {
+public record PreparedMemory(Session session, SessionKey sessionKey, boolean loadedFromNative,
+		int crossSessionMemoryCount, String crossSessionMemoryPrompt) {
+
+	private static final PreparedMemory EMPTY = new PreparedMemory(null, null, false, 0, "");
+
+	public PreparedMemory {
+		crossSessionMemoryCount = Math.max(0, crossSessionMemoryCount);
+		crossSessionMemoryPrompt = StringUtils.hasText(crossSessionMemoryPrompt) ? crossSessionMemoryPrompt : "";
+	}
+
+	public static PreparedMemory empty() {
+		return EMPTY;
+	}
 
 }

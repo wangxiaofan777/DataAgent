@@ -1103,7 +1103,7 @@ public class SqlVerifyExplainService {
 
 	private List<String> extractReferencedTables(Statement statement) {
 		try {
-			return new TablesNamesFinder().getTableList(statement)
+			return new TablesNamesFinder().getTables(statement)
 				.stream()
 				.filter(StringUtils::isNotBlank)
 				.map(String::trim)
@@ -1137,7 +1137,7 @@ public class SqlVerifyExplainService {
 			throw new IllegalArgumentException("SQL 不能为空");
 		}
 		try {
-			List<Statement> statements = CCJSqlParserUtil.parseStatements(normalizedSql).getStatements();
+			List<Statement> statements = CCJSqlParserUtil.parseStatements(normalizedSql);
 			if (statements == null || statements.isEmpty()) {
 				throw new IllegalArgumentException("SQL 不能为空");
 			}

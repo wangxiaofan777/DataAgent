@@ -1,0 +1,99 @@
+<h2>Command Center 方向：建议落地范围</h2>
+<p class="subtitle">目标是让 Data Agent 更像专业数据智能体控制台：强导航、强状态、运行态信息更清晰。下面是建议的一期改造范围。</p>
+
+<div class="mockup">
+  <div class="mockup-header">一期视觉设计预览：全局壳层 + 三个核心页面</div>
+  <div class="mockup-body">
+    <div style="border-radius:22px;overflow:hidden;background:#0f1f1d;color:#ecfdf5;font-family:Inter,system-ui,sans-serif;box-shadow:0 26px 80px rgba(15,31,29,.22)">
+      <div style="height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 22px;background:linear-gradient(90deg,#10231f,#17372f);border-bottom:1px solid rgba(255,255,255,.08)">
+        <div style="display:flex;align-items:center;gap:12px;font-weight:900;letter-spacing:.01em">
+          <span style="width:34px;height:34px;border-radius:12px;background:#d7ff62;color:#10231f;display:grid;place-items:center">D</span>
+          Spring AI Alibaba Data Agent
+        </div>
+        <div style="display:flex;gap:10px;font-size:12px;color:#9ee7c5">
+          <span style="padding:8px 12px;border-radius:999px;background:#d7ff62;color:#10231f;font-weight:800">智能体</span>
+          <span style="padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.08)">模型配置</span>
+          <span style="padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.08)">运行态</span>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:22px;background:radial-gradient(circle at 15% 0%,rgba(215,255,98,.18),transparent 32%),#132a25">
+        <div style="border-radius:18px;background:#f4fff0;color:#10231f;padding:18px;min-height:210px">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+            <div>
+              <div style="font-size:20px;font-weight:950">智能体列表</div>
+              <div style="font-size:12px;color:#557069">卡片更有层级，状态更醒目</div>
+            </div>
+            <div style="border-radius:999px;background:#10231f;color:#d7ff62;padding:8px 12px;font-size:12px;font-weight:900">创建智能体</div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px">
+            <div style="border-radius:14px;background:#fff;padding:12px;border:1px solid #dbe9d8"><b>12</b><br><span style="font-size:11px;color:#557069">总数量</span></div>
+            <div style="border-radius:14px;background:#eaff98;padding:12px"><b>8</b><br><span style="font-size:11px;color:#557069">已发布</span></div>
+            <div style="border-radius:14px;background:#fff;padding:12px;border:1px solid #dbe9d8"><b>4</b><br><span style="font-size:11px;color:#557069">待配置</span></div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <div style="height:64px;border-radius:15px;background:#10231f;color:#ecfdf5;padding:12px"><b>销售数据分析</b><br><span style="font-size:11px;color:#9ee7c5">已连接 3 个数据源</span></div>
+            <div style="height:64px;border-radius:15px;background:#fff;border:1px solid #dbe9d8;padding:12px"><b>经营报表助手</b><br><span style="font-size:11px;color:#557069">支持 HTML 报告</span></div>
+          </div>
+        </div>
+
+        <div style="border-radius:18px;background:#f8fbf4;color:#10231f;padding:18px;min-height:210px">
+          <div style="font-size:20px;font-weight:950;margin-bottom:4px">运行智能体</div>
+          <div style="font-size:12px;color:#557069;margin-bottom:14px">聊天区、选项区、数据来源区分层</div>
+          <div style="display:grid;grid-template-columns:110px 1fr;gap:12px">
+            <div style="background:#10231f;border-radius:16px;padding:10px;color:#ecfdf5">
+              <div style="height:26px;border-radius:10px;background:#d7ff62;color:#10231f;font-size:11px;font-weight:900;display:grid;place-items:center;margin-bottom:8px">新会话</div>
+              <div style="height:38px;border-radius:12px;background:rgba(255,255,255,.08);margin-bottom:8px"></div>
+              <div style="height:38px;border-radius:12px;background:rgba(255,255,255,.06)"></div>
+            </div>
+            <div>
+              <div style="height:48px;border-radius:16px;background:#fff;border:1px solid #dbe9d8;margin-bottom:8px"></div>
+              <div style="height:62px;border-radius:16px;background:#10231f;color:#d7ff62;padding:13px;margin-bottom:8px;font-size:12px">正在分析 SQL 守卫、数据来源、报告节点...</div>
+              <div style="height:38px;border-radius:14px;background:#eaff98"></div>
+            </div>
+          </div>
+        </div>
+
+        <div style="border-radius:18px;background:#ffffff;color:#10231f;padding:18px;min-height:160px">
+          <div style="font-size:18px;font-weight:950;margin-bottom:10px">模型配置</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+            <div style="height:42px;border-radius:13px;background:#f0f7ec"></div>
+            <div style="height:42px;border-radius:13px;background:#f0f7ec"></div>
+            <div style="height:42px;border-radius:13px;background:#10231f"></div>
+          </div>
+          <div style="height:54px;border-radius:15px;border:1px solid #dbe9d8;margin-top:10px;background:#fbfff8"></div>
+        </div>
+
+        <div style="border-radius:18px;background:#ffffff;color:#10231f;padding:18px;min-height:160px">
+          <div style="font-size:18px;font-weight:950;margin-bottom:10px">创建/详情/配置子页</div>
+          <div style="font-size:12px;color:#557069;line-height:1.7">不大改业务结构。统一卡片、表单间距、底部操作栏、空态和加载态；逐步减少 inline style。</div>
+          <div style="display:flex;gap:8px;margin-top:12px"><span style="height:28px;width:74px;border-radius:999px;background:#eaff98"></span><span style="height:28px;width:90px;border-radius:999px;background:#edf5e8"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="options">
+  <div class="option" data-choice="approve-command-center-scope" onclick="toggleSelect(this)">
+    <div class="letter">1</div>
+    <div class="content">
+      <h3>按这个范围推进</h3>
+      <p>先统一全局壳层、智能体列表、运行页、模型配置，再轻量覆盖创建/详情/配置子组件。</p>
+    </div>
+  </div>
+  <div class="option" data-choice="runtime-first" onclick="toggleSelect(this)">
+    <div class="letter">2</div>
+    <div class="content">
+      <h3>只先改运行页</h3>
+      <p>优先优化聊天会话、流式响应、报告和数据来源展示；列表和配置页暂时只做少量样式统一。</p>
+    </div>
+  </div>
+  <div class="option" data-choice="list-first" onclick="toggleSelect(this)">
+    <div class="letter">3</div>
+    <div class="content">
+      <h3>先改管理台入口</h3>
+      <p>优先做智能体列表、创建页、模型配置页，让入口和配置体验更完整；运行页后续单独打磨。</p>
+    </div>
+  </div>
+</div>

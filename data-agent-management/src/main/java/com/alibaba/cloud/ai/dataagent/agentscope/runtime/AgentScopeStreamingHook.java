@@ -30,6 +30,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 import reactor.core.publisher.Mono;
 
+@SuppressWarnings({ "deprecation", "removal" })
 public class AgentScopeStreamingHook implements Hook {
 
 	private static final String PLANNER_REASONING_NODE = "planner-reasoning";

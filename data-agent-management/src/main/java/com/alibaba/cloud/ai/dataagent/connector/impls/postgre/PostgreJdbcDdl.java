@@ -49,6 +49,7 @@ public class PostgreJdbcDdl extends AbstractJdbcDdl {
 	private static final Logger log = LoggerFactory.getLogger(PostgreJdbcDdl.class);
 
 	@Override
+	@SuppressWarnings("deprecation")
 	public List<DatabaseInfoBO> showDatabases(Connection connection) {
 		String sql = "select datname from pg_database;";
 		List<DatabaseInfoBO> databaseInfoList = Lists.newArrayList();

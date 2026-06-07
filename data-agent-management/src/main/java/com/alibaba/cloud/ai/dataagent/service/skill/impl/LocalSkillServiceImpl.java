@@ -50,6 +50,7 @@ import org.springframework.util.StringUtils;
 @Slf4j
 @Service
 @RequiredArgsConstructor
+@SuppressWarnings({ "deprecation", "removal" })
 public class LocalSkillServiceImpl implements LocalSkillService {
 
 	private static final String SKILL_FILE_NAME = "SKILL.md";

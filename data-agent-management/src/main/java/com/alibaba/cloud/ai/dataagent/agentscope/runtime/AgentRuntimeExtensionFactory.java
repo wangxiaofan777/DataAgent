@@ -17,10 +17,10 @@ package com.alibaba.cloud.ai.dataagent.agentscope.runtime;
 
 import com.alibaba.cloud.ai.dataagent.agentscope.dto.AgentRequest;
 import com.alibaba.cloud.ai.dataagent.agentscope.template.AgentRuntimeExtensions;
+import com.alibaba.cloud.ai.dataagent.properties.AgentScopeRuntimeProperties;
+import io.agentscope.core.agent.RuntimeContext;
 import io.agentscope.core.hook.Hook;
-import io.agentscope.core.memory.Memory;
 import io.agentscope.core.skill.SkillBox;
-import io.agentscope.core.tool.ToolExecutionContext;
 import io.agentscope.core.tool.Toolkit;
 import java.util.HashMap;
 import java.util.List;
@@ -32,6 +32,7 @@ import org.springframework.stereotype.Component;
 
 @Component
 @RequiredArgsConstructor
+@SuppressWarnings({ "deprecation", "removal" })
 public class AgentRuntimeExtensionFactory {
 
 	private final AgentScopeToolkitFactory toolkitFactory;
@@ -42,23 +43,32 @@ public class AgentRuntimeExtensionFactory {
 
 	private final AgentScopeSkillBoxFactory skillBoxFactory;
 
+	private final AgentScopeLongTermMemoryFactory longTermMemoryFactory;
+
+	private final AgentScopeRuntimeProperties runtimeProperties;
+
 	public AgentRuntimeExtensions create(AgentRequest request, @Nullable AgentRuntimeEventPublisher eventPublisher,
 			Map<String, ToolCallback> toolCallbacks, PreparedMemory preparedMemory) {
 		Toolkit toolkit = toolkitFactory.buildToolkit(toolCallbacks);
 		SkillBox skillBox = skillBoxFactory.create(request.getAgentId(), toolkit);
-		Memory memory = preparedMemory == null ? memoryFactory.create(request).memory() : preparedMemory.memory();
+		PreparedMemory resolvedPreparedMemory = preparedMemory == null ? memoryFactory.create(request) : preparedMemory;
 		AgentRuntimeRequestMetadata requestMetadata = new AgentRuntimeRequestMetadata(request.getAgentId(),
 				request.getThreadId(), request.getRuntimeRequestId(), request.isHumanFeedback(),
 				request.getHumanFeedbackContent());
-		ToolExecutionContext toolExecutionContext = ToolExecutionContext.builder()
-			.register(requestMetadata)
-			.register("graphRequest", request)
+		RuntimeContext runtimeContext = RuntimeContext.builder()
+			.put(AgentRuntimeRequestMetadata.class, requestMetadata)
+			.put("graphRequest", request)
 			.build();
 		List<Hook> hooks = hookFactory.create(request, eventPublisher);
 		Map<String, Object> attributes = new HashMap<>();
 		attributes.put("threadId", request.getThreadId());
-		attributes.put("memoryLoadedFromNative", preparedMemory != null && preparedMemory.loadedFromNative());
-		return new AgentRuntimeExtensions(toolkit, memory, toolExecutionContext, hooks, attributes, skillBox, "");
+		attributes.put("memoryLoadedFromNative", resolvedPreparedMemory.loadedFromNative());
+		attributes.put("crossSessionMemoryCount", resolvedPreparedMemory.crossSessionMemoryCount());
+		AgentScopeRuntimeProperties.LongTerm longTermProperties = runtimeProperties.getMemory().getLongTerm();
+		return new AgentRuntimeExtensions(toolkit, resolvedPreparedMemory.session(), resolvedPreparedMemory.sessionKey(),
+				runtimeContext, hooks, attributes, skillBox, "",
+				resolvedPreparedMemory.crossSessionMemoryPrompt(), longTermMemoryFactory.create(request),
+				longTermProperties.getMode(), longTermProperties.isAsyncRecord());
 	}
 
 }

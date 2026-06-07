@@ -22,6 +22,7 @@ import io.agentscope.core.skill.AgentSkill;
 import java.nio.file.Path;
 import java.util.List;
 
+@SuppressWarnings({ "deprecation", "removal" })
 public interface LocalSkillService {
 
 	String BUILTIN_CURRENT_TIME_SKILL_ID = "builtin-current-time";

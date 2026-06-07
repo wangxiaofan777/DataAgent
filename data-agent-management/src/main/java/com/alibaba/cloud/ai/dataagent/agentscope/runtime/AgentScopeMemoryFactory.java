@@ -16,8 +16,9 @@
 package com.alibaba.cloud.ai.dataagent.agentscope.runtime;
 
 import com.alibaba.cloud.ai.dataagent.agentscope.dto.AgentRequest;
+import com.alibaba.cloud.ai.dataagent.agentscope.session.AgentScopeNativeSessionService.CrossSessionMemory;
 import com.alibaba.cloud.ai.dataagent.agentscope.session.AgentScopeNativeSessionService;
-import io.agentscope.core.memory.InMemoryMemory;
+import com.alibaba.cloud.ai.dataagent.properties.AgentScopeRuntimeProperties;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -30,19 +31,38 @@ public class AgentScopeMemoryFactory {
 
 	private final AgentScopeNativeSessionService nativeSessionService;
 
+	private final AgentScopeRuntimeProperties runtimeProperties;
+
 	public PreparedMemory create(AgentRequest request) {
-		InMemoryMemory memory = new InMemoryMemory();
 		String threadId = request == null ? null : request.getThreadId();
-		if (!StringUtils.hasText(threadId)) {
-			return new PreparedMemory(memory, false);
+		AgentScopeRuntimeProperties.Memory memoryProperties = runtimeProperties.getMemory();
+		if (!memoryProperties.isEnabled() || !memoryProperties.isNativeSessionEnabled()) {
+			return PreparedMemory.empty();
 		}
-		boolean loadedFromNative = nativeSessionService.loadMemoryIfExists(memory, threadId);
+		if (!StringUtils.hasText(threadId)) {
+			return PreparedMemory.empty();
+		}
+		boolean loadedFromNative = nativeSessionService.hasSessionState(threadId);
+		CrossSessionMemory crossSessionMemory = buildCrossSessionMemory(request, memoryProperties);
 		if (loadedFromNative) {
 			log.debug("Loaded AgentScope native session memory, threadId={}", threadId);
-			return new PreparedMemory(memory, true);
+			return new PreparedMemory(nativeSessionService.session(), nativeSessionService.sessionKey(threadId), true,
+					crossSessionMemory.messageCount(), crossSessionMemory.prompt());
 		}
 		log.debug("No AgentScope native session memory found, threadId={}", threadId);
-		return new PreparedMemory(memory, false);
+		return new PreparedMemory(nativeSessionService.session(), nativeSessionService.sessionKey(threadId), false,
+				crossSessionMemory.messageCount(), crossSessionMemory.prompt());
+	}
+
+	private CrossSessionMemory buildCrossSessionMemory(AgentRequest request,
+			AgentScopeRuntimeProperties.Memory memoryProperties) {
+		AgentScopeRuntimeProperties.CrossSession crossSession = memoryProperties.getCrossSession();
+		if (request == null || crossSession == null || !crossSession.isEnabled()) {
+			return CrossSessionMemory.empty();
+		}
+		return nativeSessionService.buildCrossSessionMemory(request.getThreadId(), request.getAgentId(),
+				crossSession.getMaxSessions(), crossSession.getMaxMessagesPerSession(),
+				crossSession.getMaxCharacters());
 	}
 
 }

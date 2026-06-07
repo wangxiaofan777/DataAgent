@@ -1,0 +1,136 @@
+<h2>前端 UI 优化方向选择</h2>
+<p class="subtitle">请优先看整体产品气质：导航、列表、聊天运行页的视觉层级和密度。点击一个你更想要的方向，也可以直接在终端补充意见。</p>
+
+<div class="cards">
+  <div class="card" data-choice="a-atlas-command" onclick="toggleSelect(this)">
+    <div class="card-image">
+      <div style="height:320px;border-radius:18px;overflow:hidden;background:#0f1f1d;color:#ecfdf5;font-family:Inter,system-ui,sans-serif;box-shadow:0 24px 70px rgba(15,31,29,.28)">
+        <div style="height:50px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;background:linear-gradient(90deg,#10231f,#17372f);border-bottom:1px solid rgba(255,255,255,.08)">
+          <div style="display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.02em">
+            <span style="width:26px;height:26px;border-radius:8px;background:#d7ff62;color:#10231f;display:grid;place-items:center">D</span>
+            Data Agent Command
+          </div>
+          <div style="font-size:12px;color:#9ee7c5">Agents / Models / Runtime</div>
+        </div>
+        <div style="display:grid;grid-template-columns:86px 1fr 210px;height:270px">
+          <div style="padding:14px 10px;background:#10231f;border-right:1px solid rgba(255,255,255,.08)">
+            <div style="height:32px;border-radius:10px;background:#d7ff62;color:#10231f;font-size:12px;font-weight:800;display:grid;place-items:center;margin-bottom:10px">Agents</div>
+            <div style="height:32px;border-radius:10px;background:rgba(255,255,255,.07);margin-bottom:10px"></div>
+            <div style="height:32px;border-radius:10px;background:rgba(255,255,255,.05)"></div>
+          </div>
+          <div style="padding:18px;background:radial-gradient(circle at 20% 0%,rgba(215,255,98,.14),transparent 34%),#132a25">
+            <div style="display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:16px">
+              <div>
+                <div style="font-size:24px;font-weight:900">智能体工作台</div>
+                <div style="font-size:12px;color:#9ee7c5">清晰的任务入口 + 强状态反馈</div>
+              </div>
+              <div style="background:#d7ff62;color:#10231f;border-radius:999px;padding:8px 12px;font-size:12px;font-weight:800">创建智能体</div>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px">
+              <div style="padding:12px;border-radius:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.08)"><b>12</b><br><span style="font-size:11px;color:#9ee7c5">总数量</span></div>
+              <div style="padding:12px;border-radius:14px;background:rgba(215,255,98,.12);border:1px solid rgba(215,255,98,.24)"><b>8</b><br><span style="font-size:11px;color:#9ee7c5">已发布</span></div>
+              <div style="padding:12px;border-radius:14px;background:rgba(255,255,255,.06)"><b>4</b><br><span style="font-size:11px;color:#9ee7c5">待配置</span></div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+              <div style="height:84px;border-radius:16px;background:#f4fff0;color:#10231f;padding:12px"><b>销售数据分析</b><p style="font-size:11px;margin:8px 0 0;color:#4b635b">已连接 3 个数据源</p></div>
+              <div style="height:84px;border-radius:16px;background:#ffffff;color:#10231f;padding:12px"><b>经营报表助手</b><p style="font-size:11px;margin:8px 0 0;color:#4b635b">支持 HTML 报告</p></div>
+            </div>
+          </div>
+          <div style="padding:14px;background:#f6fbf4;color:#10231f">
+            <div style="font-weight:900;margin-bottom:10px">运行态对话</div>
+            <div style="height:34px;border-radius:12px;background:#e4efe0;margin-bottom:8px"></div>
+            <div style="height:58px;border-radius:14px;background:#fff;border:1px solid #dbe9d8;margin-bottom:8px"></div>
+            <div style="height:44px;border-radius:14px;background:#10231f;color:#d7ff62;padding:10px;font-size:11px">正在分析查询路径...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>A. Command Center</h3>
+      <p>更像数据产品控制台：深色导航、黄绿色强调、状态感强。适合把“智能体运行、数据来源、报告生成”做得更专业、更有辨识度。</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="b-cloud-lab" onclick="toggleSelect(this)">
+    <div class="card-image">
+      <div style="height:320px;border-radius:18px;overflow:hidden;background:#edf7ff;color:#16324f;font-family:Inter,system-ui,sans-serif;box-shadow:0 24px 70px rgba(47,119,188,.18)">
+        <div style="height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;background:rgba(255,255,255,.78);backdrop-filter:blur(12px);border-bottom:1px solid rgba(102,151,199,.18)">
+          <div style="display:flex;align-items:center;gap:10px;font-weight:800">
+            <span style="width:28px;height:28px;border-radius:10px;background:linear-gradient(135deg,#32b8ff,#7cf0c8);display:grid;place-items:center;color:white">AI</span>
+            Data Agent Lab
+          </div>
+          <div style="display:flex;gap:8px;font-size:12px">
+            <span style="background:#dff2ff;border-radius:999px;padding:7px 11px">智能体</span>
+            <span style="background:#fff;border-radius:999px;padding:7px 11px">模型配置</span>
+          </div>
+        </div>
+        <div style="padding:20px;background:radial-gradient(circle at 90% 10%,rgba(124,240,200,.35),transparent 30%),linear-gradient(135deg,#f7fbff,#eaf7ff);height:266px">
+          <div style="height:74px;border-radius:22px;background:white;border:1px solid rgba(102,151,199,.16);box-shadow:0 14px 36px rgba(60,119,178,.12);padding:16px;display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+            <div>
+              <div style="font-size:22px;font-weight:900">智能体管理中心</div>
+              <div style="font-size:12px;color:#6b86a0">轻量、友好、低学习成本</div>
+            </div>
+            <div style="width:120px;height:36px;border-radius:14px;background:linear-gradient(135deg,#32b8ff,#50d5b7)"></div>
+          </div>
+          <div style="display:grid;grid-template-columns:1.1fr .9fr;gap:14px">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+              <div style="height:84px;border-radius:20px;background:white;border:1px solid rgba(102,151,199,.14);padding:13px"><b>销售数据分析</b><p style="font-size:11px;color:#6b86a0;margin-top:8px">已发布 · 3 个知识库</p></div>
+              <div style="height:84px;border-radius:20px;background:white;border:1px solid rgba(102,151,199,.14);padding:13px"><b>投放洞察</b><p style="font-size:11px;color:#6b86a0;margin-top:8px">草稿 · 待测试</p></div>
+              <div style="height:84px;border-radius:20px;background:white;border:1px solid rgba(102,151,199,.14);padding:13px"><b>经营报表</b><p style="font-size:11px;color:#6b86a0;margin-top:8px">HTML 报告</p></div>
+              <div style="height:84px;border-radius:20px;background:#16324f;color:white;padding:13px"><b>数据问答</b><p style="font-size:11px;color:#b7d7f3;margin-top:8px">在线运行中</p></div>
+            </div>
+            <div style="border-radius:22px;background:white;border:1px solid rgba(102,151,199,.14);padding:14px">
+              <div style="font-weight:900;margin-bottom:10px">对话预览</div>
+              <div style="height:42px;border-radius:16px;background:#edf7ff;margin-bottom:10px"></div>
+              <div style="height:58px;border-radius:16px;background:#f7fbff;border:1px solid #dcecf8;margin-bottom:10px"></div>
+              <div style="height:34px;border-radius:14px;background:linear-gradient(135deg,#32b8ff,#50d5b7)"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>B. Cloud Lab</h3>
+      <p>延续当前浅色后台，但提升空间、卡片和按钮质感。风险低，改造成本可控，适合快速统一列表、配置和运行页。</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="c-data-workbench" onclick="toggleSelect(this)">
+    <div class="card-image">
+      <div style="height:320px;border-radius:18px;overflow:hidden;background:#f4f1e8;color:#222018;font-family:Inter,system-ui,sans-serif;box-shadow:0 24px 70px rgba(95,74,30,.2)">
+        <div style="height:50px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;background:#fffaf0;border-bottom:2px solid #1f1d16">
+          <div style="font-weight:900;letter-spacing:-.03em">Data Agent Workbench</div>
+          <div style="font-size:12px;border:1px solid #222018;border-radius:999px;padding:6px 10px">Production Ready</div>
+        </div>
+        <div style="display:grid;grid-template-columns:230px 1fr;height:270px">
+          <div style="padding:16px;background:#fffaf0;border-right:2px solid #1f1d16">
+            <div style="font-size:22px;font-weight:950;line-height:1.05;margin-bottom:12px">用表格和任务流管理智能体</div>
+            <div style="height:36px;border:2px solid #1f1d16;border-radius:12px;background:#ffcf56;margin-bottom:8px"></div>
+            <div style="height:36px;border:2px solid #1f1d16;border-radius:12px;background:white;margin-bottom:8px"></div>
+            <div style="height:36px;border:2px solid #1f1d16;border-radius:12px;background:white"></div>
+          </div>
+          <div style="padding:16px;background:#f4f1e8">
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);border:2px solid #1f1d16;border-radius:16px;overflow:hidden;background:white;margin-bottom:12px">
+              <div style="padding:10px;border-right:2px solid #1f1d16"><b>12</b><br><span style="font-size:11px">总数量</span></div>
+              <div style="padding:10px;border-right:2px solid #1f1d16"><b>8</b><br><span style="font-size:11px">已发布</span></div>
+              <div style="padding:10px;border-right:2px solid #1f1d16"><b>4</b><br><span style="font-size:11px">草稿</span></div>
+              <div style="padding:10px"><b>3</b><br><span style="font-size:11px">失败任务</span></div>
+            </div>
+            <div style="border:2px solid #1f1d16;border-radius:16px;overflow:hidden;background:white">
+              <div style="display:grid;grid-template-columns:1.2fr .8fr .8fr .8fr;background:#222018;color:#fffaf0;font-size:11px;font-weight:800">
+                <div style="padding:10px">智能体</div><div style="padding:10px">状态</div><div style="padding:10px">数据源</div><div style="padding:10px">操作</div>
+              </div>
+              <div style="display:grid;grid-template-columns:1.2fr .8fr .8fr .8fr;font-size:11px;border-top:1px solid #1f1d16"><div style="padding:11px">销售分析</div><div style="padding:11px">已发布</div><div style="padding:11px">3</div><div style="padding:11px">运行</div></div>
+              <div style="display:grid;grid-template-columns:1.2fr .8fr .8fr .8fr;font-size:11px;border-top:1px solid #1f1d16;background:#fff7df"><div style="padding:11px">经营报表</div><div style="padding:11px">草稿</div><div style="padding:11px">1</div><div style="padding:11px">配置</div></div>
+              <div style="display:grid;grid-template-columns:1.2fr .8fr .8fr .8fr;font-size:11px;border-top:1px solid #1f1d16"><div style="padding:11px">风控问答</div><div style="padding:11px">已下线</div><div style="padding:11px">2</div><div style="padding:11px">查看</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>C. Data Workbench</h3>
+      <p>更偏“数据运营台”：高对比、表格优先、信息密度高。适合模型配置、数据源、知识库很多时快速扫描，但视觉改动最大。</p>
+    </div>
+  </div>
+</div>

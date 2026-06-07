@@ -42,6 +42,7 @@ import static com.alibaba.cloud.ai.dataagent.util.ColumnTypeUtil.wrapType;
 public class MysqlJdbcDdl extends AbstractJdbcDdl {
 
 	@Override
+	@SuppressWarnings("deprecation")
 	public List<DatabaseInfoBO> showDatabases(Connection connection) {
 		String sql = "show databases;";
 		List<DatabaseInfoBO> databaseInfoList = Lists.newArrayList();

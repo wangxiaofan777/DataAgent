@@ -44,6 +44,7 @@ import static com.alibaba.cloud.ai.dataagent.util.ColumnTypeUtil.wrapType;
 public class HiveJdbcDdl extends AbstractJdbcDdl {
 
 	@Override
+	@SuppressWarnings("deprecation")
 	public List<DatabaseInfoBO> showDatabases(Connection connection) {
 		String sql = "SHOW DATABASES";
 		List<DatabaseInfoBO> databaseInfoList = Lists.newArrayList();

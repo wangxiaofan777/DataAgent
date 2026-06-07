@@ -25,6 +25,7 @@ import org.springframework.stereotype.Component;
 
 @Component
 @RequiredArgsConstructor
+@SuppressWarnings({ "deprecation", "removal" })
 public class AgentScopeHookFactory {
 
 	public List<Hook> create(AgentRequest request, @Nullable AgentRuntimeEventPublisher eventPublisher) {

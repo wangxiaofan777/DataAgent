@@ -43,6 +43,7 @@ import static com.alibaba.cloud.ai.dataagent.util.ColumnTypeUtil.wrapType;
 public class DamengJdbcDdl extends AbstractJdbcDdl {
 
 	@Override
+	@SuppressWarnings("deprecation")
 	public List<DatabaseInfoBO> showDatabases(Connection connection) {
 		// 达梦通常以实例+用户作为schema，数据库枚举意义不大，这里返回空集
 		return Collections.emptyList();

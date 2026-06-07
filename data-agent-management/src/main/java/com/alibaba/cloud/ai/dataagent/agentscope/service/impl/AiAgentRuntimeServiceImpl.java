@@ -47,7 +47,6 @@ import com.alibaba.cloud.ai.dataagent.service.aimodelconfig.ModelConfigDataServi
 import com.alibaba.cloud.ai.dataagent.service.chat.ChatMessageService;
 import com.alibaba.cloud.ai.dataagent.service.chat.ChatSessionService;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import io.agentscope.core.memory.InMemoryMemory;
 import io.agentscope.core.message.Msg;
 import io.agentscope.core.message.MsgRole;
 import io.agentscope.core.model.Model;
@@ -55,11 +54,9 @@ import io.opentelemetry.api.trace.Span;
 import io.opentelemetry.api.trace.StatusCode;
 import io.opentelemetry.api.trace.Tracer;
 import io.opentelemetry.context.Scope;
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.CancellationException;
 import lombok.RequiredArgsConstructor;
@@ -263,7 +260,6 @@ public class AiAgentRuntimeServiceImpl implements AgentService {
 					rootSpan.setStatus(StatusCode.OK, "cancelled");
 					return "";
 				}
-				persistNativeMemorySafely(request, runtimeExtensions.memory());
 				rootSpan.setStatus(StatusCode.OK);
 				String answer = extractText(response);
 				answerTraceExplainStore.recordFinalAnswer(answer);
@@ -304,8 +300,7 @@ public class AiAgentRuntimeServiceImpl implements AgentService {
 	private String blockForClarification(AgentRequest request, AgentRuntimeEventPublisher eventPublisher, Span rootSpan,
 			QueryClarifyAssessment clarifyAssessment, PreparedMemory preparedMemory) {
 		String clarifyText = clarifyAssessment.userMessage();
-		appendClarifyTurn(preparedMemory, request, clarifyText);
-		persistNativeMemorySafely(request, preparedMemory == null ? null : preparedMemory.memory());
+		persistClarifyTurn(preparedMemory, request, clarifyText);
 		answerTraceExplainStore.recordFinalAnswer(clarifyText);
 		persistAnswerExplainSnapshot(request);
 		mirrorExplainSummary(rootSpan, request);
@@ -409,90 +404,22 @@ public class AiAgentRuntimeServiceImpl implements AgentService {
 		return request.getQuery() == null ? "" : request.getQuery();
 	}
 
-	private void persistNativeMemorySafely(AgentRequest request, io.agentscope.core.memory.Memory memory) {
-		if (!(memory instanceof InMemoryMemory inMemoryMemory) || request == null
+	private void persistClarifyTurn(PreparedMemory preparedMemory, AgentRequest request, String clarifyText) {
+		if (preparedMemory == null || preparedMemory.session() == null || request == null
 				|| !StringUtils.hasText(request.getThreadId())) {
 			return;
 		}
-		normalizeMemoryForPersistence(request, inMemoryMemory);
-		try {
-			nativeSessionService.saveMemory(inMemoryMemory, request.getThreadId());
-		}
-		catch (RuntimeException ex) {
-			log.warn("Failed to persist AgentScope native memory. threadId={}, runtimeRequestId={}",
-					request.getThreadId(), request.getRuntimeRequestId(), ex);
-		}
-	}
-
-	private void appendClarifyTurn(PreparedMemory preparedMemory, AgentRequest request, String clarifyText) {
-		if (preparedMemory == null || request == null) {
-			return;
-		}
-		InMemoryMemory memory = preparedMemory.memory();
-		if (memory == null) {
-			return;
-		}
+		List<Msg> messages = new java.util.ArrayList<>();
 		String userInput = resolvePersistedUserInput(request);
 		if (StringUtils.hasText(userInput)) {
-			memory.addMessage(Msg.builder().name("user").role(MsgRole.USER).textContent(userInput).build());
+			messages.add(Msg.builder().name("user").role(MsgRole.USER).textContent(userInput).build());
 		}
 		if (StringUtils.hasText(clarifyText)) {
-			memory.addMessage(Msg.builder().name("assistant").role(MsgRole.ASSISTANT).textContent(clarifyText).build());
+			messages.add(Msg.builder().name("assistant").role(MsgRole.ASSISTANT).textContent(clarifyText).build());
 		}
-	}
-
-	private void normalizeMemoryForPersistence(AgentRequest request, InMemoryMemory memory) {
-		if (request == null || memory == null || !StringUtils.hasText(request.getHumanFeedbackContent())
-				|| !StringUtils.hasText(request.getQuery())) {
-			return;
+		if (!messages.isEmpty()) {
+			nativeSessionService.appendMessages(request.getThreadId(), request.getAgentId(), messages);
 		}
-		List<Msg> originalMessages = memory.getMessages();
-		if (originalMessages == null || originalMessages.isEmpty()) {
-			return;
-		}
-		List<Msg> normalizedMessages = new ArrayList<>(originalMessages);
-		int replacementIndex = findReplayQueryIndex(normalizedMessages, request.getQuery());
-		if (replacementIndex < 0) {
-			return;
-		}
-		Msg replayMessage = normalizedMessages.get(replacementIndex);
-		normalizedMessages.set(replacementIndex,
-				Msg.builder()
-					.name(resolveMsgName(replayMessage, "user"))
-					.role(MsgRole.USER)
-					.textContent(request.getHumanFeedbackContent())
-					.build());
-		if (Objects.equals(originalMessages, normalizedMessages)) {
-			return;
-		}
-		memory.clear();
-		normalizedMessages.forEach(memory::addMessage);
-	}
-
-	private int findReplayQueryIndex(List<Msg> messages, String originalQuery) {
-		int firstMatchIndex = -1;
-		for (int i = 0; i < messages.size(); i++) {
-			Msg message = messages.get(i);
-			if (message == null || message.getRole() != MsgRole.USER) {
-				continue;
-			}
-			if (!Objects.equals(message.getTextContent(), originalQuery)) {
-				continue;
-			}
-			if (firstMatchIndex < 0) {
-				firstMatchIndex = i;
-				continue;
-			}
-			return i;
-		}
-		return -1;
-	}
-
-	private String resolveMsgName(Msg message, String fallback) {
-		if (message != null && StringUtils.hasText(message.getName())) {
-			return message.getName();
-		}
-		return fallback;
 	}
 
 	private String resolvePersistedUserInput(AgentRequest request) {

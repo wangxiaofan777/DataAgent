@@ -31,6 +31,7 @@ import org.springframework.util.StringUtils;
 
 @Component
 @RequiredArgsConstructor
+@SuppressWarnings({ "deprecation", "removal" })
 public class AgentScopeSkillBoxFactory {
 
 	private final AgentSkillBindingService agentSkillBindingService;
