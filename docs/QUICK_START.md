@@ -9,7 +9,7 @@
 - **JDK**: 17 或更高版本
 - **MySQL**: 5.7 或更高版本
 - **Node.js**: 16 或更高版本
-- **Docker**: (可选) 用于Python代码执行
+- **Docker**: (可选) 用于一键启动、Python代码执行和本地观测组件
 - **向量数据库**: (可选) 默认使用内存向量库
 
 ## 🗄️ 1. 业务数据库准备
@@ -60,7 +60,7 @@ spring:
 
 > 如果涉及手动管理模型依赖（非默认 Starter），请参考 [开发者指南 - 扩展依赖配置](DEVELOPER_GUIDE.md#9-扩展依赖配置-dependency-extension)。
 
-启动项目，点击模型配置，新增模型填写自己的apikey即可。
+启动项目后，点击模型配置，新增模型并填写自己的 API Key 即可。未配置模型时仍可访问页面、创建智能体和配置数据源；只有执行问答、Embedding 或依赖模型的任务时，才需要先完成模型配置。
 
 ![add-model.png](../img/add-model.png)
 
@@ -224,9 +224,61 @@ yarn dev
 
 启动成功后，访问地址 http://localhost:3000
 
-## 🎯 5. 系统体验
+## 🐳 5. Docker Compose 一键启动
 
-### 5.1 数据智能体的创建与配置
+如果希望直接通过容器启动完整开发环境，可以在项目根目录执行：
+
+```bash
+docker compose -f docker-file/docker-compose.yml up -d --build
+```
+
+默认会启动：
+
+- `frontend`：Web 页面，访问 http://localhost:3000
+- `backend`：管理端服务，访问 http://localhost:8065
+- `mysql`、`mysql-data`、`postgres-data`：示例数据和管理库依赖
+
+后端镜像由 `docker-file/Dockerfile-backend` 构建，只打包 `data-agent-management` 模块。Docker 构建阶段会跳过测试、JaCoCo 覆盖率检查和 Spotless 格式化检查，避免发布镜像构建被本地测试覆盖率或缺失 `.git` 目录阻断。
+
+如果只想验证后端镜像构建：
+
+```bash
+docker build --progress=plain -f docker-file/Dockerfile-backend .
+```
+
+### 5.1 启动本地观测组件
+
+需要同时启动 AgentScope Studio 和 Langfuse 本地测试栈时，使用 `observability` profile：
+
+```bash
+AGENTSCOPE_STUDIO_ENABLED=true \
+LANGFUSE_ENABLED=true \
+docker compose -f docker-file/docker-compose.yml --profile observability up -d --build
+```
+
+启动后常用地址：
+
+- DataAgent Web：http://localhost:3000
+- AgentScope Studio：http://localhost:5173
+- Langfuse：http://localhost:3100
+- Langfuse 默认账号：`admin@dataagent.local`
+- Langfuse 默认密码：`dataagent-local`
+
+不启用 `observability` profile 时，前端仍可正常启动。此时“观测中心”页面中的 Studio 内嵌区域不可用，但不会影响智能体列表、模型配置、数据源配置和普通问答。
+
+更多 Trace、AgentScope Studio 和 Langfuse 用法见 [高级功能 - 可观测性](ADVANCED_FEATURES.md#observability)。
+
+### 5.2 Docker Compose 排障
+
+- 如果后端镜像构建失败，先执行 `docker build --progress=plain -f docker-file/Dockerfile-backend .` 查看 Maven 的完整错误。
+- 如果看到 `jacoco:check` 覆盖率错误，确认 Dockerfile 中 Maven 命令包含 `-Djacoco.skip=true`。
+- 如果看到 Spotless 找不到 git 仓库，确认 Maven 命令包含 `-Dspotless.skip=true`。
+- 如果前端 nginx 报 `host not found in upstream "agentscope-studio"`，确认使用的是最新 `docker-file/config/nginx.conf`；Studio 是可选服务，nginx 配置应在请求 `/studio/` 时再解析它。
+- 如果 `docker compose config` 提示 `AI_DASHSCOPE_API_KEY` 为空，这是环境变量警告，不会阻止页面启动；执行依赖模型的问答前再配置模型即可。
+
+## 🎯 6. 系统体验
+
+### 6.1 数据智能体的创建与配置
 
 访问 http://localhost:3000 ，可以看到当前项目的智能体列表（默认有四个占位智能体，并没有对接数据，可以删除掉然后创建新的智能体）
 

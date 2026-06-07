@@ -432,20 +432,66 @@ spring:
           timeout: 600000  # 10 minute timeout
 ```
 
-## Langfuse Observability
+<a id="observability"></a>
 
-DataAgent integrates [Langfuse](https://langfuse.com/) as an LLM observability platform, reporting trace data via the OpenTelemetry protocol to help you monitor and analyze agent performance.
+## Observability Trace AgentScope Studio and Langfuse
+
+DataAgent records agent execution paths through AgentScope tracing and OpenTelemetry. By default, the backend keeps the latest local Trace for each recent session. When Langfuse is configured, traces are also exported through OTLP HTTP. When AgentScope Studio is started, you can use a dedicated Studio UI for a richer AgentScope debugging view.
 
 ### Feature Overview
 
-- **Request Tracing**: Records the full lifecycle of each Graph stream processing (including new queries and human feedback)
-- **Token Usage Tracking**: Automatically accumulates prompt tokens and completion tokens per request
-- **Error Tracking**: Records exception types and error messages for troubleshooting
-- **Rich Metadata**: Records context attributes such as agentId, threadId, humanFeedback
+- **Local Trace viewer**: The `Trace` button beside the chat input opens the latest Trace dialog with traceId, span count, duration, status, span attributes, and message view.
+- **Request path troubleshooting**: Use it to locate latency and errors in model calls, tool calls, SQL generation, and data source access.
+- **AgentScope Studio**: Start Studio with the `observability` profile and open http://localhost:5173, or use the embedded view in DataAgent Observability Center.
+- **Langfuse**: Export traces to Langfuse through OpenTelemetry OTLP HTTP for cross-session and cross-environment LLM observability.
+- **Optional dependencies**: Studio and Langfuse are optional. If they are not started, the DataAgent frontend and backend still work, and local Trace remains available for recent sessions.
+
+### Local Trace Button
+
+After sending a chat message on the agent run page, click `Trace` beside the input box:
+
+1. The frontend calls `GET /api/sessions/{sessionId}/trace`.
+2. The backend reads the latest completed trace for the current session from `SessionTraceStore`.
+3. The dialog shows the span list, span details, attributes, message view, and error status.
+
+If the dialog says there is no recent trace, the session has not completed a chat turn yet, or the backend has not received observability spans.
+
+### Start Observability Components with Docker Compose
+
+The default startup does not start Studio or Langfuse:
+
+```bash
+docker compose -f docker-file/docker-compose.yml up -d --build
+```
+
+Enable the `observability` profile for the local observability stack:
+
+```bash
+AGENTSCOPE_STUDIO_ENABLED=true \
+LANGFUSE_ENABLED=true \
+docker compose -f docker-file/docker-compose.yml --profile observability up -d --build
+```
+
+Common URLs after startup:
+
+| Component | URL | Purpose |
+|-----------|-----|---------|
+| DataAgent Web | http://localhost:3000 | Main UI and Observability Center |
+| AgentScope Studio | http://localhost:5173 | AgentScope debugging frontend |
+| Langfuse | http://localhost:3100 | LLM trace and metric analysis |
+
+Default local Langfuse credentials:
+
+| Item | Default |
+|------|---------|
+| Email | `admin@dataagent.local` |
+| Password | `dataagent-local` |
+| Public Key | `pk-lf-dataagent-local` |
+| Secret Key | `sk-lf-dataagent-local` |
 
 ### Configuration
 
-Configure Langfuse connection in `application.yml`:
+Configure Langfuse and AgentScope observability in `application.yml`:
 
 ```yaml
 spring:
@@ -453,61 +499,62 @@ spring:
     alibaba:
       data-agent:
         langfuse:
-          enabled: ${LANGFUSE_ENABLED:true}
+          enabled: ${LANGFUSE_ENABLED:false}
           host: ${LANGFUSE_HOST:}
           public-key: ${LANGFUSE_PUBLIC_KEY:}
           secret-key: ${LANGFUSE_SECRET_KEY:}
+        agentscope:
+          observability:
+            enabled: ${AGENTSCOPE_OBSERVABILITY_ENABLED:true}
+            use-langfuse-tracer: ${AGENTSCOPE_OBSERVABILITY_USE_LANGFUSE_TRACER:true}
+          studio:
+            enabled: ${AGENTSCOPE_STUDIO_ENABLED:false}
+            studio-url: ${AGENTSCOPE_STUDIO_URL:http://localhost:3000}
+            tracing-url: ${AGENTSCOPE_STUDIO_TRACING_URL:http://localhost:3000/api/traces}
+            project: ${AGENTSCOPE_STUDIO_PROJECT:DataAgent}
+            run-name: ${AGENTSCOPE_STUDIO_RUN_NAME:data-agent-backend}
 ```
 
-Or configure via environment variables:
+Common environment variables:
 
 ```bash
+export AGENTSCOPE_OBSERVABILITY_ENABLED=true
+export AGENTSCOPE_OBSERVABILITY_USE_LANGFUSE_TRACER=true
+export AGENTSCOPE_STUDIO_ENABLED=true
+export AGENTSCOPE_STUDIO_URL=http://agentscope-studio:3000
+export AGENTSCOPE_STUDIO_TRACING_URL=http://agentscope-studio:3000/api/traces
 export LANGFUSE_ENABLED=true
-export LANGFUSE_HOST=https://cloud.langfuse.com
-export LANGFUSE_PUBLIC_KEY=pk-lf-xxx
-export LANGFUSE_SECRET_KEY=sk-lf-xxx
+export LANGFUSE_HOST=http://langfuse-web:3000
+export LANGFUSE_PUBLIC_KEY=pk-lf-dataagent-local
+export LANGFUSE_SECRET_KEY=sk-lf-dataagent-local
 ```
 
-> For detailed configuration parameters, refer to [Developer Guide - Langfuse Configuration](DEVELOPER_GUIDE-en.md#11-langfuse-observability-configuration).
+> For detailed configuration parameters, refer to [Developer Guide - Observability Configuration](DEVELOPER_GUIDE-en.md#11-observability-configuration).
 
-### Technical Implementation
+### Disable External Observability Export
 
-The system sends trace data to Langfuse via OpenTelemetry OTLP HTTP protocol:
+If you only need local Trace and do not want Langfuse export:
 
-```
-GraphServiceImpl
-    ├── startLLMSpan("graph-stream", request)    // New query starts
-    ├── startLLMSpan("graph-feedback", request)   // Human feedback starts
-    ├── FluxUtil.extractAndAccumulateTokens()      // Accumulate tokens during streaming
-    ├── endSpanSuccess(span, threadId, output)     // Success completion
-    └── endSpanError(span, threadId, exception)    // Error completion
+```bash
+export AGENTSCOPE_OBSERVABILITY_ENABLED=true
+export AGENTSCOPE_OBSERVABILITY_USE_LANGFUSE_TRACER=false
+export LANGFUSE_ENABLED=false
 ```
 
-### Span Attributes
+To disable AgentScope observability completely:
 
-| Attribute | Description |
-|-----------|-------------|
-| `input.value` | Request input (JSON with query, agentId, threadId, etc.) |
-| `output.value` | Processing result |
-| `gen_ai.usage.prompt_tokens` | Accumulated prompt token count |
-| `gen_ai.usage.completion_tokens` | Accumulated completion token count |
-| `gen_ai.usage.total_tokens` | Total token count |
-| `data_agent.agent_id` | Agent ID |
-| `data_agent.thread_id` | Session thread ID |
-| `error.type` / `error.message` | Exception type and message (on failure only) |
-
-### Disabling Langfuse
-
-If observability is not needed, set `enabled` to `false`. The system will use a noop OpenTelemetry instance with zero performance overhead:
-
-```yaml
-spring:
-  ai:
-    alibaba:
-      data-agent:
-        langfuse:
-          enabled: false
+```bash
+export AGENTSCOPE_OBSERVABILITY_ENABLED=false
+export LANGFUSE_ENABLED=false
+export AGENTSCOPE_STUDIO_ENABLED=false
 ```
+
+### Troubleshooting
+
+- Frontend nginx reports `host not found in upstream "agentscope-studio"`: Studio is optional. Confirm `docker-file/config/nginx.conf` uses request-time `/studio/` resolution and restart the `frontend` container.
+- The `Trace` dialog is empty: complete one chat turn first, then click `Trace`; if it is still empty, check backend logs for AgentScope tracing initialization.
+- Langfuse has no data: confirm `LANGFUSE_ENABLED=true`, and `LANGFUSE_HOST`, `LANGFUSE_PUBLIC_KEY`, and `LANGFUSE_SECRET_KEY` are all set.
+- Studio cannot be opened after default compose startup: this is expected. Start with `--profile observability`.
 
 ## Related Documents
 

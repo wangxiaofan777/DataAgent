@@ -9,7 +9,7 @@ This document will guide you through the installation, configuration, and first 
 - **JDK**: 17 or higher
 - **MySQL**: 5.7 or higher
 - **Node.js**: 16 or higher
-- **Docker**: (Optional) For Python code execution
+- **Docker**: (Optional) For one-command startup, Python code execution, and local observability components
 - **Vector Database**: (Optional) Uses in-memory vector store by default
 
 ## 1. Business Database Preparation
@@ -60,7 +60,7 @@ Auto initialization is enabled by default (`spring.sql.init.mode: always`).
 
 > If you need to manually manage model dependencies (not using default Starter), please refer to [Developer Guide - Dependency Extension Configuration](DEVELOPER_GUIDE-en.md#9-dependency-extension).
 
-Start the project, click on Model Configuration, add a new model and fill in your API key.
+After starting the project, open Model Configuration, add a model, and fill in your API key. Pages remain accessible even when no model is configured, so you can still create agents and configure data sources first. Model configuration is required only before running chat, embedding, or other model-dependent tasks.
 
 ![add-model.png](../img/add-model.png)
 
@@ -224,9 +224,61 @@ yarn dev
 
 After successful startup, access http://localhost:3000
 
-## 5. System Experience
+## 5. Docker Compose Startup
 
-### 5.1 Creating and Configuring Data Agent
+To start the full local development environment with containers, run this from the repository root:
+
+```bash
+docker compose -f docker-file/docker-compose.yml up -d --build
+```
+
+The default stack starts:
+
+- `frontend`: Web UI at http://localhost:3000
+- `backend`: Management backend at http://localhost:8065
+- `mysql`, `mysql-data`, `postgres-data`: Management and sample data dependencies
+
+The backend image is built from `docker-file/Dockerfile-backend` and packages only the `data-agent-management` module. During Docker image builds, tests, JaCoCo coverage checks, and Spotless formatting checks are skipped so release image builds are not blocked by local coverage data or the missing `.git` directory in the Docker context.
+
+To verify only the backend image build:
+
+```bash
+docker build --progress=plain -f docker-file/Dockerfile-backend .
+```
+
+### 5.1 Start Local Observability Components
+
+To start AgentScope Studio and the local Langfuse test stack, enable the `observability` profile:
+
+```bash
+AGENTSCOPE_STUDIO_ENABLED=true \
+LANGFUSE_ENABLED=true \
+docker compose -f docker-file/docker-compose.yml --profile observability up -d --build
+```
+
+Common URLs after startup:
+
+- DataAgent Web: http://localhost:3000
+- AgentScope Studio: http://localhost:5173
+- Langfuse: http://localhost:3100
+- Default Langfuse email: `admin@dataagent.local`
+- Default Langfuse password: `dataagent-local`
+
+If the `observability` profile is not enabled, the frontend still starts normally. The embedded Studio area in Observability Center will be unavailable, but agent listing, model configuration, data source configuration, and normal chat are not affected.
+
+For Trace, AgentScope Studio, and Langfuse usage, see [Advanced Features - Observability](ADVANCED_FEATURES-en.md#observability).
+
+### 5.2 Docker Compose Troubleshooting
+
+- If backend image build fails, run `docker build --progress=plain -f docker-file/Dockerfile-backend .` to inspect the full Maven error.
+- If you see a `jacoco:check` coverage failure, confirm the Dockerfile Maven command includes `-Djacoco.skip=true`.
+- If Spotless cannot find a git repository, confirm the Maven command includes `-Dspotless.skip=true`.
+- If frontend nginx reports `host not found in upstream "agentscope-studio"`, confirm you are using the latest `docker-file/config/nginx.conf`. Studio is optional, and nginx should resolve it only when `/studio/` is requested.
+- If `docker compose config` warns that `AI_DASHSCOPE_API_KEY` is empty, it is only an environment variable warning. The page can still start; configure a model before running model-dependent chat.
+
+## 6. System Experience
+
+### 6.1 Creating and Configuring Data Agent
 
 Visit http://localhost:3000 to see the current list of agents (there are four placeholder agents by default that are not connected to data; you can delete them and create new agents)
 

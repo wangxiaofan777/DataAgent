@@ -109,6 +109,16 @@ spring:
           observability:
             enabled: ${AGENTSCOPE_OBSERVABILITY_ENABLED:true}
             use-langfuse-tracer: ${AGENTSCOPE_OBSERVABILITY_USE_LANGFUSE_TRACER:true}
+          studio:
+            enabled: ${AGENTSCOPE_STUDIO_ENABLED:false}
+            studio-url: ${AGENTSCOPE_STUDIO_URL:http://localhost:3000}
+            tracing-url: ${AGENTSCOPE_STUDIO_TRACING_URL:http://localhost:3000/api/traces}
+            project: ${AGENTSCOPE_STUDIO_PROJECT:DataAgent}
+            run-name: ${AGENTSCOPE_STUDIO_RUN_NAME:data-agent-backend}
+            max-retries: ${AGENTSCOPE_STUDIO_MAX_RETRIES:3}
+            reconnect-attempts: ${AGENTSCOPE_STUDIO_RECONNECT_ATTEMPTS:3}
+            initialize-timeout: ${AGENTSCOPE_STUDIO_INITIALIZE_TIMEOUT:10s}
+            fail-fast: ${AGENTSCOPE_STUDIO_FAIL_FAST:false}
   webflux:
     multipart:
       max-file-size: 10MB

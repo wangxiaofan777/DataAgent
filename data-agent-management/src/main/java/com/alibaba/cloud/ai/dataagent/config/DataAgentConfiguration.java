@@ -18,6 +18,7 @@ package com.alibaba.cloud.ai.dataagent.config;
 import com.alibaba.cloud.ai.dataagent.properties.AgentSkillProperties;
 import com.alibaba.cloud.ai.dataagent.properties.AgentRuntimeStreamQueueProperties;
 import com.alibaba.cloud.ai.dataagent.properties.AgentScopeRuntimeProperties;
+import com.alibaba.cloud.ai.dataagent.properties.AgentScopeStudioProperties;
 import com.alibaba.cloud.ai.dataagent.properties.CodeExecutorProperties;
 import com.alibaba.cloud.ai.dataagent.properties.DataAgentProperties;
 import com.alibaba.cloud.ai.dataagent.properties.FileStorageProperties;
@@ -77,7 +78,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 @Configuration
 @EnableAsync
 @EnableConfigurationProperties({ DataAgentProperties.class, FileStorageProperties.class, CodeExecutorProperties.class,
-		AgentSkillProperties.class, AgentRuntimeStreamQueueProperties.class, AgentScopeRuntimeProperties.class })
+		AgentSkillProperties.class, AgentRuntimeStreamQueueProperties.class, AgentScopeRuntimeProperties.class,
+		AgentScopeStudioProperties.class })
 public class DataAgentConfiguration implements DisposableBean {
 
 	/**

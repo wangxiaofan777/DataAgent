@@ -417,20 +417,39 @@ public class AgentVectorStoreService {
 | `marked-url` | Marked.js 路径 (Markdown渲染库) | https://mirrors.sustech.edu.cn/cdnjs/ajax/libs/marked/12.0.0/marked.min.js |
 | `echarts-url` | ECharts 路径 (图表库) | https://mirrors.sustech.edu.cn/cdnjs/ajax/libs/echarts/5.5.0/echarts.min.js |
 
-### 11. Langfuse 可观测性配置 (Langfuse Observability)
+### 11. 可观测性配置 (Observability)
 
-配置前缀: `spring.ai.alibaba.data-agent.langfuse`
+Langfuse 配置前缀: `spring.ai.alibaba.data-agent.langfuse`
 
-| 配置项 | 说明 | 默认值 |
-|--------|------|--------|
-| `enabled` | 是否启用 Langfuse 可观测性 | true |
-| `host` | Langfuse 服务地址（如 `https://cloud.langfuse.com` 或自部署地址） | - |
-| `public-key` | Langfuse 项目的 Public Key | - |
-| `secret-key` | Langfuse 项目的 Secret Key | - |
+| 配置项 | 说明 | 默认值 | 环境变量 |
+|--------|------|--------|----------|
+| `enabled` | 是否启用 Langfuse OTLP 上报 | false | `LANGFUSE_ENABLED` |
+| `host` | Langfuse 服务地址（如 `https://cloud.langfuse.com` 或自部署地址） | - | `LANGFUSE_HOST` |
+| `public-key` | Langfuse 项目的 Public Key | - | `LANGFUSE_PUBLIC_KEY` |
+| `secret-key` | Langfuse 项目的 Secret Key | - | `LANGFUSE_SECRET_KEY` |
 
-对应环境变量: `LANGFUSE_ENABLED`、`LANGFUSE_HOST`、`LANGFUSE_PUBLIC_KEY`、`LANGFUSE_SECRET_KEY`
+AgentScope 可观测性配置前缀: `spring.ai.alibaba.data-agent.agentscope.observability`
 
-> 详细使用说明请参考 [高级功能 - Langfuse 可观测性](ADVANCED_FEATURES.md#-langfuse-可观测性)。
+| 配置项 | 说明 | 默认值 | 环境变量 |
+|--------|------|--------|----------|
+| `enabled` | 是否启用 AgentScope tracing 和本地 Trace 缓存 | true | `AGENTSCOPE_OBSERVABILITY_ENABLED` |
+| `use-langfuse-tracer` | 是否优先使用带 Langfuse exporter 的 tracer | true | `AGENTSCOPE_OBSERVABILITY_USE_LANGFUSE_TRACER` |
+
+AgentScope Studio 配置前缀: `spring.ai.alibaba.data-agent.agentscope.studio`
+
+| 配置项 | 说明 | 默认值 | 环境变量 |
+|--------|------|--------|----------|
+| `enabled` | 是否初始化 Studio 对接 | false | `AGENTSCOPE_STUDIO_ENABLED` |
+| `studio-url` | Studio 前端地址 | `http://localhost:3000` | `AGENTSCOPE_STUDIO_URL` |
+| `tracing-url` | Studio trace 接收地址 | `http://localhost:3000/api/traces` | `AGENTSCOPE_STUDIO_TRACING_URL` |
+| `project` | Studio 项目名 | `DataAgent` | `AGENTSCOPE_STUDIO_PROJECT` |
+| `run-name` | Studio run 名称 | `data-agent-backend` | `AGENTSCOPE_STUDIO_RUN_NAME` |
+| `max-retries` | 请求 Studio 的最大重试次数 | 3 | `AGENTSCOPE_STUDIO_MAX_RETRIES` |
+| `reconnect-attempts` | Studio 重连次数 | 3 | `AGENTSCOPE_STUDIO_RECONNECT_ATTEMPTS` |
+| `initialize-timeout` | 初始化超时 | `10s` | `AGENTSCOPE_STUDIO_INITIALIZE_TIMEOUT` |
+| `fail-fast` | Studio 初始化失败时是否阻断应用启动 | false | `AGENTSCOPE_STUDIO_FAIL_FAST` |
+
+> 详细使用说明请参考 [高级功能 - 可观测性](ADVANCED_FEATURES.md#observability)。
 
 ## 📚 学习资源
 

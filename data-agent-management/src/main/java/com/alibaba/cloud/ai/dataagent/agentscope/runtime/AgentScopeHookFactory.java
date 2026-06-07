@@ -19,12 +19,10 @@ import com.alibaba.cloud.ai.dataagent.agentscope.dto.AgentRequest;
 import io.agentscope.core.hook.Hook;
 import java.util.ArrayList;
 import java.util.List;
-import lombok.RequiredArgsConstructor;
 import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Component;
 
 @Component
-@RequiredArgsConstructor
 @SuppressWarnings({ "deprecation", "removal" })
 public class AgentScopeHookFactory {
 

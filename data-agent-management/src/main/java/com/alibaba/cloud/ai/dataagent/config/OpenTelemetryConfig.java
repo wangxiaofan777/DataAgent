@@ -35,9 +35,11 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.util.StringUtils;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
+import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -67,13 +69,18 @@ public class OpenTelemetryConfig {
 
 	@Bean("langfuseOpenTelemetry")
 	public OpenTelemetry langfuseOpenTelemetry(SessionTraceStore sessionTraceStore) {
-		langfuseTracerProvider = buildTracerProvider(sessionTraceStore, enabled);
+		boolean withLangfuseExporter = isLangfuseExporterConfigured();
+		langfuseTracerProvider = buildTracerProvider(sessionTraceStore, withLangfuseExporter);
 		OpenTelemetrySdk openTelemetrySdk = OpenTelemetrySdk.builder()
 			.setTracerProvider(langfuseTracerProvider)
 			.build();
 
-		if (enabled) {
+		if (withLangfuseExporter) {
 			log.info("OpenTelemetry initialized with local trace cache and Langfuse OTLP HTTP exporter.");
+		}
+		else if (enabled) {
+			log.warn(
+					"OpenTelemetry Langfuse exporter is enabled but LANGFUSE_HOST, LANGFUSE_PUBLIC_KEY, or LANGFUSE_SECRET_KEY is missing. Local trace cache remains enabled.");
 		}
 		else {
 			log.info("OpenTelemetry initialized with local trace cache only.");
@@ -97,12 +104,11 @@ public class OpenTelemetryConfig {
 			.setResource(resource);
 
 		if (withLangfuseExporter) {
-			String auth = publicKey + ":" + secretKey;
-			String encodedAuth = Base64.getEncoder().encodeToString(auth.getBytes(StandardCharsets.UTF_8));
-
+			Map<String, String> headers = buildLangfuseHeaders();
 			OtlpHttpSpanExporter spanExporter = OtlpHttpSpanExporter.builder()
-				.setEndpoint(host + "/api/public/otel/v1/traces")
-				.addHeader("Authorization", "Basic " + encodedAuth)
+				.setEndpoint(buildLangfuseEndpoint())
+				.addHeader("Authorization", headers.get("Authorization"))
+				.addHeader("x-langfuse-ingestion-version", headers.get("x-langfuse-ingestion-version"))
 				.setTimeout(10, TimeUnit.SECONDS)
 				.build();
 
@@ -113,6 +119,21 @@ public class OpenTelemetryConfig {
 		}
 
 		return builder.build();
+	}
+
+	boolean isLangfuseExporterConfigured() {
+		return enabled && StringUtils.hasText(host) && StringUtils.hasText(publicKey) && StringUtils.hasText(secretKey);
+	}
+
+	String buildLangfuseEndpoint() {
+		String normalizedHost = host.endsWith("/") ? host.substring(0, host.length() - 1) : host;
+		return normalizedHost + "/api/public/otel/v1/traces";
+	}
+
+	Map<String, String> buildLangfuseHeaders() {
+		String auth = publicKey + ":" + secretKey;
+		String encodedAuth = Base64.getEncoder().encodeToString(auth.getBytes(StandardCharsets.UTF_8));
+		return Map.of("Authorization", "Basic " + encodedAuth, "x-langfuse-ingestion-version", "4");
 	}
 
 	@Bean("langfuseTracer")

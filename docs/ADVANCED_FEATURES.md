@@ -431,19 +431,66 @@ spring:
           timeout: 600000  # 10分钟超时
 ```
 
-## 📊 Langfuse 可观测性
+<a id="observability"></a>
 
-DataAgent 集成了 [Langfuse](https://langfuse.com/) 作为 LLM 可观测性平台，通过 OpenTelemetry 协议上报追踪数据，帮助您监控和分析智能体的运行状况。
+## 📊 可观测性 Trace AgentScope Studio 与 Langfuse
+
+DataAgent 通过 AgentScope tracing 和 OpenTelemetry 记录智能体运行链路。默认会在后端保留最近会话的本地 Trace；如果配置 Langfuse，则同时通过 OTLP HTTP 上报到 Langfuse；如果启动 AgentScope Studio，则可以在独立 Studio 页面中查看更完整的 AgentScope 调试视图。
 
 ### 功能概述
 
-- **请求追踪**: 记录每次 Graph 流式处理的完整生命周期
-- **Token 用量统计**: 累计每次请求的 prompt tokens 和 completion tokens
-- **错误追踪**: 记录异常类型和错误信息，便于排查问题
-- 
+- **本地 Trace 查看**：聊天页面输入框左侧的 `Trace` 按钮会打开“最近一次 Trace”弹窗，展示 traceId、span 数、耗时、状态、span 属性和消息视图。
+- **请求链路排查**：用于定位一次问答中模型调用、工具调用、SQL 生成、数据源访问等环节的耗时和错误。
+- **AgentScope Studio**：通过 `observability` profile 启动 Studio 前端，访问 http://localhost:5173，或在 DataAgent 的“观测中心”页面内嵌访问。
+- **Langfuse**：通过 OpenTelemetry OTLP HTTP 将 trace 上报到 Langfuse，适合做跨会话、跨环境的 LLM 可观测性分析。
+- **可选依赖**：Studio 和 Langfuse 都是可选组件。未启动时，DataAgent 前端和后端仍可正常使用，本地 Trace 仍会保留最近一次会话数据。
+
+### 本地 Trace 按钮
+
+在智能体运行页面发起一次问答后，点击输入框左侧的 `Trace`：
+
+1. 前端请求 `GET /api/sessions/{sessionId}/trace`。
+2. 后端从 `SessionTraceStore` 读取当前会话最近一次完成的 trace。
+3. 弹窗展示 span 列表、span 详情、属性、消息视图和错误状态。
+
+如果提示“当前会话还没有最近一次 trace”，通常表示该会话还没有完成过问答，或后端尚未收到可观测性 span。
+
+### Docker Compose 启动观测组件
+
+普通启动不会拉起 Studio 和 Langfuse：
+
+```bash
+docker compose -f docker-file/docker-compose.yml up -d --build
+```
+
+如需本地观测栈，启用 `observability` profile：
+
+```bash
+AGENTSCOPE_STUDIO_ENABLED=true \
+LANGFUSE_ENABLED=true \
+docker compose -f docker-file/docker-compose.yml --profile observability up -d --build
+```
+
+启动后常用地址：
+
+| 组件 | 地址 | 用途 |
+|------|------|------|
+| DataAgent Web | http://localhost:3000 | 主业务页面和观测中心 |
+| AgentScope Studio | http://localhost:5173 | AgentScope 调试前端 |
+| Langfuse | http://localhost:3100 | LLM trace 和指标分析 |
+
+Langfuse 本地默认账号：
+
+| 项 | 默认值 |
+|----|--------|
+| Email | `admin@dataagent.local` |
+| Password | `dataagent-local` |
+| Public Key | `pk-lf-dataagent-local` |
+| Secret Key | `sk-lf-dataagent-local` |
+
 ### 配置方式
 
-在 `application.yml` 中配置 Langfuse 连接信息：
+在 `application.yml` 中配置 Langfuse 和 AgentScope 可观测性：
 
 ```yaml
 spring:
@@ -451,38 +498,62 @@ spring:
     alibaba:
       data-agent:
         langfuse:
-          enabled: ${LANGFUSE_ENABLED:true}
+          enabled: ${LANGFUSE_ENABLED:false}
           host: ${LANGFUSE_HOST:}
           public-key: ${LANGFUSE_PUBLIC_KEY:}
           secret-key: ${LANGFUSE_SECRET_KEY:}
+        agentscope:
+          observability:
+            enabled: ${AGENTSCOPE_OBSERVABILITY_ENABLED:true}
+            use-langfuse-tracer: ${AGENTSCOPE_OBSERVABILITY_USE_LANGFUSE_TRACER:true}
+          studio:
+            enabled: ${AGENTSCOPE_STUDIO_ENABLED:false}
+            studio-url: ${AGENTSCOPE_STUDIO_URL:http://localhost:3000}
+            tracing-url: ${AGENTSCOPE_STUDIO_TRACING_URL:http://localhost:3000/api/traces}
+            project: ${AGENTSCOPE_STUDIO_PROJECT:DataAgent}
+            run-name: ${AGENTSCOPE_STUDIO_RUN_NAME:data-agent-backend}
 ```
 
-或通过环境变量配置：
+常用环境变量：
 
 ```bash
+export AGENTSCOPE_OBSERVABILITY_ENABLED=true
+export AGENTSCOPE_OBSERVABILITY_USE_LANGFUSE_TRACER=true
+export AGENTSCOPE_STUDIO_ENABLED=true
+export AGENTSCOPE_STUDIO_URL=http://agentscope-studio:3000
+export AGENTSCOPE_STUDIO_TRACING_URL=http://agentscope-studio:3000/api/traces
 export LANGFUSE_ENABLED=true
-export LANGFUSE_HOST=https://cloud.langfuse.com
-export LANGFUSE_PUBLIC_KEY=pk-lf-xxx
-export LANGFUSE_SECRET_KEY=sk-lf-xxx
+export LANGFUSE_HOST=http://langfuse-web:3000
+export LANGFUSE_PUBLIC_KEY=pk-lf-dataagent-local
+export LANGFUSE_SECRET_KEY=sk-lf-dataagent-local
 ```
 
-> 配置参数详情请参考 [开发者指南 - Langfuse 配置](DEVELOPER_GUIDE.md#11-langfuse-可观测性配置-langfuse-observability)。
+> 配置参数详情请参考 [开发者指南 - 可观测性配置](DEVELOPER_GUIDE.md#11-可观测性配置-observability)。
 
+### 禁用外部观测上报
 
+如果只需要本地 Trace，不需要 Langfuse 上报：
 
-
-### 禁用 Langfuse
-
-如不需要可观测性功能，设置 `enabled` 为 `false` 即可，系统将使用 noop OpenTelemetry 实例，不会产生任何性能开销：
-
-```yaml
-spring:
-  ai:
-    alibaba:
-      data-agent:
-        langfuse:
-          enabled: false
+```bash
+export AGENTSCOPE_OBSERVABILITY_ENABLED=true
+export AGENTSCOPE_OBSERVABILITY_USE_LANGFUSE_TRACER=false
+export LANGFUSE_ENABLED=false
 ```
+
+如果完全关闭 AgentScope 可观测性：
+
+```bash
+export AGENTSCOPE_OBSERVABILITY_ENABLED=false
+export LANGFUSE_ENABLED=false
+export AGENTSCOPE_STUDIO_ENABLED=false
+```
+
+### 排障
+
+- 前端 nginx 报 `host not found in upstream "agentscope-studio"`：Studio 是可选服务，确认 `docker-file/config/nginx.conf` 使用请求时解析的 `/studio/` 配置，并重启 `frontend` 容器。
+- `Trace` 弹窗为空：先完成一次问答，再点击 `Trace`；如果仍为空，检查后端日志中 AgentScope tracing 是否初始化。
+- Langfuse 没有数据：确认 `LANGFUSE_ENABLED=true`，并且 `LANGFUSE_HOST`、`LANGFUSE_PUBLIC_KEY`、`LANGFUSE_SECRET_KEY` 同时存在。
+- 只启动默认 compose 时无法打开 Studio：这是预期行为，需要使用 `--profile observability` 启动。
 
 ## 📚 相关文档
 

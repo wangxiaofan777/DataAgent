@@ -364,20 +364,39 @@ Configuration prefix: `spring.ai.alibaba.data-agent.report-template`
 | `marked-url` | Marked.js path (Markdown rendering library) | https://mirrors.sustech.edu.cn/cdnjs/ajax/libs/marked/12.0.0/marked.min.js |
 | `echarts-url` | ECharts path (chart library) | https://mirrors.sustech.edu.cn/cdnjs/ajax/libs/echarts/5.5.0/echarts.min.js |
 
-### 11. Langfuse Observability Configuration
+### 11. Observability Configuration
 
-Configuration prefix: `spring.ai.alibaba.data-agent.langfuse`
+Langfuse configuration prefix: `spring.ai.alibaba.data-agent.langfuse`
 
-| Configuration Item | Description | Default Value |
-|-------------------|-------------|---------------|
-| `enabled` | Enable Langfuse observability | true |
-| `host` | Langfuse service URL (e.g. `https://cloud.langfuse.com` or self-hosted) | - |
-| `public-key` | Langfuse project Public Key | - |
-| `secret-key` | Langfuse project Secret Key | - |
+| Configuration Item | Description | Default Value | Environment Variable |
+|-------------------|-------------|---------------|----------------------|
+| `enabled` | Enable Langfuse OTLP export | false | `LANGFUSE_ENABLED` |
+| `host` | Langfuse service URL (e.g. `https://cloud.langfuse.com` or self-hosted) | - | `LANGFUSE_HOST` |
+| `public-key` | Langfuse project Public Key | - | `LANGFUSE_PUBLIC_KEY` |
+| `secret-key` | Langfuse project Secret Key | - | `LANGFUSE_SECRET_KEY` |
 
-Environment variables: `LANGFUSE_ENABLED`, `LANGFUSE_HOST`, `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`
+AgentScope observability configuration prefix: `spring.ai.alibaba.data-agent.agentscope.observability`
 
-> For detailed usage, refer to [Advanced Features - Langfuse Observability](ADVANCED_FEATURES-en.md#langfuse-observability).
+| Configuration Item | Description | Default Value | Environment Variable |
+|-------------------|-------------|---------------|----------------------|
+| `enabled` | Enable AgentScope tracing and local Trace cache | true | `AGENTSCOPE_OBSERVABILITY_ENABLED` |
+| `use-langfuse-tracer` | Prefer the tracer with Langfuse exporter when available | true | `AGENTSCOPE_OBSERVABILITY_USE_LANGFUSE_TRACER` |
+
+AgentScope Studio configuration prefix: `spring.ai.alibaba.data-agent.agentscope.studio`
+
+| Configuration Item | Description | Default Value | Environment Variable |
+|-------------------|-------------|---------------|----------------------|
+| `enabled` | Initialize Studio integration | false | `AGENTSCOPE_STUDIO_ENABLED` |
+| `studio-url` | Studio frontend URL | `http://localhost:3000` | `AGENTSCOPE_STUDIO_URL` |
+| `tracing-url` | Studio trace ingestion URL | `http://localhost:3000/api/traces` | `AGENTSCOPE_STUDIO_TRACING_URL` |
+| `project` | Studio project name | `DataAgent` | `AGENTSCOPE_STUDIO_PROJECT` |
+| `run-name` | Studio run name | `data-agent-backend` | `AGENTSCOPE_STUDIO_RUN_NAME` |
+| `max-retries` | Maximum retry count for Studio requests | 3 | `AGENTSCOPE_STUDIO_MAX_RETRIES` |
+| `reconnect-attempts` | Studio reconnect attempts | 3 | `AGENTSCOPE_STUDIO_RECONNECT_ATTEMPTS` |
+| `initialize-timeout` | Initialization timeout | `10s` | `AGENTSCOPE_STUDIO_INITIALIZE_TIMEOUT` |
+| `fail-fast` | Fail application startup when Studio initialization fails | false | `AGENTSCOPE_STUDIO_FAIL_FAST` |
+
+> For detailed usage, refer to [Advanced Features - Observability](ADVANCED_FEATURES-en.md#observability).
 
 ## Learning Resources
 

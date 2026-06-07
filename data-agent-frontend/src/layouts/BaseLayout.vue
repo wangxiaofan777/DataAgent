@@ -32,6 +32,14 @@
               <i class="bi bi-gear"></i>
               <span>模型配置</span>
             </div>
+            <div
+              class="nav-item"
+              :class="{ active: isObservabilityPage() }"
+              @click="goToObservability"
+            >
+              <i class="bi bi-activity"></i>
+              <span>观测中心</span>
+            </div>
           </nav>
         </div>
       </div>
@@ -61,6 +69,10 @@
         router.push('/model-config');
       };
 
+      const goToObservability = () => {
+        router.push('/observability');
+      };
+
       const isAgentPage = () => {
         return (
           router.currentRoute.value.name === 'AgentList' ||
@@ -74,11 +86,17 @@
         return router.currentRoute.value.name === 'ModelConfig';
       };
 
+      const isObservabilityPage = () => {
+        return router.currentRoute.value.name === 'ObservabilityCenter';
+      };
+
       return {
         goToAgentList,
         goToModelConfig,
+        goToObservability,
         isAgentPage,
         isModelConfigPage,
+        isObservabilityPage,
       };
     },
   };

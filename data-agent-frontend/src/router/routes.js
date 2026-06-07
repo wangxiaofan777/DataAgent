@@ -72,6 +72,17 @@ const routes = [
     },
   },
 
+  // 观测中心
+  {
+    path: '/observability',
+    name: 'ObservabilityCenter',
+    component: () => import('@/views/ObservabilityCenter.vue'),
+    meta: {
+      title: '观测中心',
+      module: 'observability',
+    },
+  },
+
   // 404页面
   {
     path: '/:pathMatch(.*)*',

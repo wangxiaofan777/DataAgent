@@ -12,12 +12,12 @@
 #See the License for the specific language governing permissions and
 #limitations under the License.
 
-FROM eclipse-temurin:17-jdk-jammy as build
+FROM eclipse-temurin:17-jdk-jammy AS build
 
 WORKDIR /app
 
 # 安装所需的软件
-RUN apt update && apt install -y maven git
+RUN apt update && apt install -y --no-install-recommends maven git && rm -rf /var/lib/apt/lists/*
 
 
 # 复制本地代码到构建容器
@@ -26,10 +26,9 @@ COPY . /app/DataAgent
 # 配置Maven国内镜像源，加速构建
 COPY docker-file/config/aliyun-settings.xml /app/DataAgent/aliyun-settings.xml
 
-# 进入项目目录并构建
+# 进入项目目录并构建后端运行包；Docker 镜像构建不需要 install 到本地仓库，也不需要执行覆盖率检查。
 WORKDIR /app/DataAgent
-#RUN mvn install -DskipTests
-RUN mvn install -DskipTests -s ./aliyun-settings.xml
+RUN mvn -pl data-agent-management -am package -DskipTests -Djacoco.skip=true -Dspotless.skip=true -s ./aliyun-settings.xml
 
 FROM eclipse-temurin:17-jdk-jammy
 
@@ -37,12 +36,17 @@ WORKDIR /app
 
 COPY --from=build /app/DataAgent/data-agent-management/target/spring-ai-alibaba-data-agent-management-1.0.0-SNAPSHOT.jar /app/app.jar
 
-RUN apt update && apt install -y python3
+RUN apt update && apt install -y --no-install-recommends python3 && rm -rf /var/lib/apt/lists/*
 
 # 创建配置文件目录
 RUN mkdir -p /app/config
 
+ENV JAVA_OPTS="" \
+    SPRING_CONFIG_LOCATION="classpath:application.yml,optional:file:/app/config/application.yml"
+
 EXPOSE 8065
 
+HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 CMD bash -lc "</dev/tcp/127.0.0.1/8065" || exit 1
+
 # 启动命令，优先使用外部配置文件
-ENTRYPOINT ["java", "-jar", "app.jar", "--spring.config.location=classpath:application.yml,optional:file:/app/config/application.yml"]
+ENTRYPOINT ["sh", "-c", "exec java ${JAVA_OPTS} -jar /app/app.jar --spring.config.location=${SPRING_CONFIG_LOCATION}"]
