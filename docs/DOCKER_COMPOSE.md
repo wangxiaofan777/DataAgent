@@ -36,7 +36,7 @@ Windows PowerShell：
 | 服务 | 地址 | 说明 |
 |------|------|------|
 | 前端 | http://localhost:3000 | DataAgent Web 页面 |
-| 后端 | http://localhost:8065 | 管理端 API 服务 |
+| 后端 | http://localhost:8888 | 管理端 API 服务 |
 | MySQL 管理库 | 容器内 `mysql:3306` | 后端默认管理库 |
 | 示例 MySQL | 容器内 `mysql-data:3306` | 示例数据源 |
 | 示例 PostgreSQL | 容器内 `postgres-data:5432` | 示例数据源 |

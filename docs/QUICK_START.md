@@ -243,7 +243,7 @@ Windows PowerShell：
 默认会启动：
 
 - `frontend`：Web 页面，访问 http://localhost:3000
-- `backend`：管理端服务，访问 http://localhost:8065
+- `backend`：管理端服务，访问 http://localhost:8888
 - `mysql`、`mysql-data`、`postgres-data`：示例数据和管理库依赖
 
 脚本默认会重新本地打包后端 jar 和前端 `dist/`，再启动 Docker Compose 并按需重建运行镜像。Dockerfile 只复制本地产物生成运行镜像，避免在 Docker 容器内安装依赖和编译。需要跳过本地打包时，使用 `SKIP_LOCAL_PACKAGE=1`；需要按时间戳增量判断时，使用 `FORCE_LOCAL_PACKAGE=0`。

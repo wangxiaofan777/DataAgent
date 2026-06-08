@@ -86,7 +86,7 @@ https://springdoc.cn/spring-ai/api/mcp/mcp-server-boot-starter-docs.html#_配置
 
 **默认配置**:
 - MCP Web 传输的自定义 SSE 端点路径：`项目地址:项目端口/sse`
-- 例如：`http://localhost:8065/sse`
+- 例如：`http://localhost:8888/sse`
 
 **自定义端点**:
 
@@ -150,7 +150,7 @@ spring:
 使用 MCP Inspector 进行本地调试：
 
 ```bash
-npx @modelcontextprotocol/inspector http://localhost:8065/mcp/connection
+npx @modelcontextprotocol/inspector http://localhost:8888/mcp/connection
 ```
 
 这将打开一个调试界面，可以测试MCP服务器的各项功能。

@@ -243,7 +243,7 @@ For the platform script table, manual startup without helper scripts, and full P
 The default stack starts:
 
 - `frontend`: Web UI at http://localhost:3000
-- `backend`: Management backend at http://localhost:8065
+- `backend`: Management backend at http://localhost:8888
 - `mysql`, `mysql-data`, `postgres-data`: Management and sample data dependencies
 
 The script rebuilds the backend jar and frontend `dist/` locally by default, then starts Docker Compose and rebuilds runtime images when needed. The Dockerfiles only copy local build artifacts into runtime images, avoiding dependency installation and compilation inside Docker. Use `SKIP_LOCAL_PACKAGE=1` to skip local packaging, or `FORCE_LOCAL_PACKAGE=0` to use timestamp-based incremental packaging.

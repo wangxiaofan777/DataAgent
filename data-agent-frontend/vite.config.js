@@ -28,15 +28,15 @@ export default defineConfig({
     port: 3000,
     proxy: {
       '/api': {
-        target: 'http://localhost:8065',
+        target: 'http://localhost:8888',
         changeOrigin: true,
       },
       '/nl2sql': {
-        target: 'http://localhost:8065',
+        target: 'http://localhost:8888',
         changeOrigin: true,
       },
       '/uploads': {
-        target: 'http://localhost:8065',
+        target: 'http://localhost:8888',
         changeOrigin: true,
       },
     },

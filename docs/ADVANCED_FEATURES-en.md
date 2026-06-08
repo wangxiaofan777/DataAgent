@@ -86,7 +86,7 @@ https://springdoc.cn/spring-ai/api/mcp/mcp-server-boot-starter-docs.html#_config
 
 **Default Configuration**:
 - Custom SSE endpoint path for MCP Web transport: `project_address:project_port/sse`
-- Example: `http://localhost:8065/sse`
+- Example: `http://localhost:8888/sse`
 
 **Custom Endpoint**:
 
@@ -150,7 +150,7 @@ Queries the agent list, supports filtering by status and keywords.
 Use MCP Inspector for local debugging:
 
 ```bash
-npx @modelcontextprotocol/inspector http://localhost:8065/mcp/connection
+npx @modelcontextprotocol/inspector http://localhost:8888/mcp/connection
 ```
 
 This will open a debugging interface where you can test various features of the MCP server.

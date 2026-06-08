@@ -36,7 +36,7 @@ Default URLs:
 | Service | URL | Description |
 |---------|-----|-------------|
 | Frontend | http://localhost:3000 | DataAgent Web UI |
-| Backend | http://localhost:8065 | Management API service |
+| Backend | http://localhost:8888 | Management API service |
 | Management MySQL | container `mysql:3306` | Default backend database |
 | Sample MySQL | container `mysql-data:3306` | Sample data source |
 | Sample PostgreSQL | container `postgres-data:5432` | Sample data source |

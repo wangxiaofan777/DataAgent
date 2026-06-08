@@ -75,7 +75,7 @@ services:
       - JAVA_OPTS=${JAVA_OPTS:-}
       - AI_DASHSCOPE_API_KEY=${AI_DASHSCOPE_API_KEY}
     ports:
-      - "8065:8065"
+      - "8888:8888"
     extra_hosts:
       - "host.docker.internal:host-gateway"
     depends_on:
