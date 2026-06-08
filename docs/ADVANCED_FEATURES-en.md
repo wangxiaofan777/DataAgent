@@ -464,6 +464,8 @@ The default startup does not start Studio or Langfuse:
 ./docker-file/scripts/local-package-compose.sh
 ```
 
+For Windows PowerShell and observability profile examples, see [Docker Compose - Platform and Scripts](DOCKER_COMPOSE-en.md#platform-and-scripts).
+
 Enable the `observability` profile for the local observability stack:
 
 ```bash
@@ -472,6 +474,8 @@ AGENTSCOPE_STUDIO_ENABLED=true \
 LANGFUSE_ENABLED=true \
 ./docker-file/scripts/local-package-compose.sh
 ```
+
+For PowerShell startup and `$env:COMPOSE_PROFILES` observability examples, see [Docker Compose - Script Options](DOCKER_COMPOSE-en.md#script-options).
 
 For more profile and queue startup commands, see [Docker Compose Local Startup Guide](DOCKER_COMPOSE-en.md).
 

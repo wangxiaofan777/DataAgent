@@ -2,12 +2,27 @@
 
 This document explains how to start the DataAgent Docker Compose stack from local build artifacts and how to use the profiles defined in `docker-compose.yml`.
 
+## Platform and Scripts
+
+| Platform / Shell | Startup script | Verify script |
+|------------------|----------------|---------------|
+| Linux / macOS / Git Bash | `docker-file/scripts/local-package-compose.sh` | `docker-file/scripts/verify-local-package-images.sh` |
+| Windows PowerShell | `docker-file\scripts\local-package-compose.ps1` | `docker-file\scripts\verify-local-package-images.ps1` |
+
+Git Bash and WSL users can keep using the `.sh` scripts. For PowerShell, set environment variables as `$env:NAME = 'value'` (current session only) instead of the bash inline prefix form.
+
 ## Recommended Entry Point
 
 Run this from the repository root:
 
 ```bash
 ./docker-file/scripts/local-package-compose.sh
+```
+
+Windows PowerShell:
+
+```powershell
+.\docker-file\scripts\local-package-compose.ps1
 ```
 
 The script does three things:
@@ -26,21 +41,61 @@ Default URLs:
 | Sample MySQL | container `mysql-data:3306` | Sample data source |
 | Sample PostgreSQL | container `postgres-data:5432` | Sample data source |
 
+## Manual Startup from Repository Root (No Helper Scripts)
+
+The helper scripts automate the three steps below. To start without them, run these from the repository root:
+
+**bash / Git Bash:**
+
+```bash
+# 1. Package backend jar
+./mvnw -pl data-agent-management -am package -DskipTests -Djacoco.skip=true -Dspotless.skip=true \
+  -s docker-file/config/aliyun-settings.xml
+
+# 2. Package frontend dist
+cd data-agent-frontend && npm ci && npm run build && cd ..
+
+# 3. Start Docker Compose
+docker compose -f docker-file/docker-compose.yml up -d --build
+```
+
+**Windows PowerShell:**
+
+```powershell
+# 1. Package backend jar
+.\mvnw.cmd -pl data-agent-management -am package -DskipTests -Djacoco.skip=true -Dspotless.skip=true `
+  -s docker-file/config/aliyun-settings.xml
+
+# 2. Package frontend dist
+Push-Location data-agent-frontend
+npm ci
+npm run build
+Pop-Location
+
+# 3. Start Docker Compose
+docker compose -f docker-file/docker-compose.yml up -d --build
+```
+
+**Important:** Backend and frontend Dockerfiles only copy pre-built artifacts (`data-agent-management/target/*.jar`, `data-agent-frontend/dist/`). They do not run Maven or npm during image build. Running `docker compose ... up --build` alone (skipping steps 1–2) causes `failed to compute cache key` or `COPY ... not found` errors. Prefer the [Recommended Entry Point](#recommended-entry-point) helper scripts, which run these steps automatically.
+
 ## Script Options
 
-Script path: `docker-file/scripts/local-package-compose.sh`
+Script paths:
+
+- bash: `docker-file/scripts/local-package-compose.sh`
+- PowerShell: `docker-file/scripts/local-package-compose.ps1`
 
 Common environment variables:
 
-| Variable | Usage |
-|----------|-------|
-| `FORCE_LOCAL_PACKAGE=1` | Force backend jar and frontend `dist/` local rebuilds; this is the default |
-| `FORCE_LOCAL_PACKAGE=0` | Use timestamp-based incremental packaging and skip Maven/Vite when artifacts are current |
-| `FORCE_IMAGE_BUILD=1` | Force backend and frontend Docker image rebuilds |
-| `SKIP_LOCAL_PACKAGE=1` | Skip local packaging and reuse existing jar / `dist/` |
-| `SKIP_COMPOSE=1` | Package locally without starting Docker Compose |
-| `MAVEN_SETTINGS=/path/settings.xml` | Override Maven settings; defaults to `docker-file/config/aliyun-settings.xml` |
-| `COMPOSE_PROFILES=profile1,profile2` | Enable one or more Docker Compose profiles |
+| Variable | bash usage | PowerShell usage |
+|----------|------------|------------------|
+| `FORCE_LOCAL_PACKAGE=1` | Force backend jar and frontend `dist/` rebuilds; default | `$env:FORCE_LOCAL_PACKAGE = '1'` |
+| `FORCE_LOCAL_PACKAGE=0` | Timestamp-based incremental packaging | `$env:FORCE_LOCAL_PACKAGE = '0'` |
+| `FORCE_IMAGE_BUILD=1` | Force backend and frontend Docker image rebuilds | `$env:FORCE_IMAGE_BUILD = '1'` |
+| `SKIP_LOCAL_PACKAGE=1` | Skip local packaging; reuse existing jar / `dist/` | `$env:SKIP_LOCAL_PACKAGE = '1'` |
+| `SKIP_COMPOSE=1` | Package locally without starting Docker Compose | `$env:SKIP_COMPOSE = '1'` |
+| `MAVEN_SETTINGS` | Override Maven settings; default `docker-file/config/aliyun-settings.xml` | `$env:MAVEN_SETTINGS = 'D:\path\settings.xml'` |
+| `COMPOSE_PROFILES` | Enable one or more Docker Compose profiles | `$env:COMPOSE_PROFILES = 'observability,mq-kafka'` |
 
 Examples:
 
@@ -57,6 +112,50 @@ FORCE_LOCAL_PACKAGE=0 ./docker-file/scripts/local-package-compose.sh
 # Reuse existing local artifacts and restart containers
 SKIP_LOCAL_PACKAGE=1 ./docker-file/scripts/local-package-compose.sh
 ```
+
+Common PowerShell examples (from repository root; set env vars then run the script):
+
+```powershell
+# Default startup
+.\docker-file\scripts\local-package-compose.ps1
+
+# Produce local artifacts only
+$env:SKIP_COMPOSE = '1'
+.\docker-file\scripts\local-package-compose.ps1
+
+# Force local packaging and image rebuilds
+$env:FORCE_LOCAL_PACKAGE = '1'
+$env:FORCE_IMAGE_BUILD = '1'
+.\docker-file\scripts\local-package-compose.ps1
+
+# Timestamp-based incremental packaging
+$env:FORCE_LOCAL_PACKAGE = '0'
+.\docker-file\scripts\local-package-compose.ps1
+
+# Reuse local artifacts and restart containers
+$env:SKIP_LOCAL_PACKAGE = '1'
+.\docker-file\scripts\local-package-compose.ps1
+
+# Start observability stack
+$env:COMPOSE_PROFILES = 'observability'
+$env:AGENTSCOPE_STUDIO_ENABLED = 'true'
+$env:LANGFUSE_ENABLED = 'true'
+.\docker-file\scripts\local-package-compose.ps1
+
+# Forward Docker Compose arguments
+.\docker-file\scripts\local-package-compose.ps1 ps
+.\docker-file\scripts\local-package-compose.ps1 logs -f backend
+.\docker-file\scripts\local-package-compose.ps1 down
+
+# Development verification
+.\docker-file\scripts\verify-local-package-images.ps1
+```
+
+## Windows Notes
+
+- **Execution policy:** If PowerShell blocks `.ps1` files, run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, or use `powershell -ExecutionPolicy Bypass -File .\docker-file\scripts\local-package-compose.ps1`.
+- **Environment variables:** `$env:NAME = 'value'` applies to the current PowerShell session only. Set variables before running the script; do not mix with bash inline-prefix syntax.
+- **Git Bash / WSL:** Continue using `local-package-compose.sh`; no need to switch to `.ps1`.
 
 The script also forwards Docker Compose arguments:
 
@@ -175,6 +274,12 @@ After changing Dockerfiles, `.dockerignore`, scripts, or `docker-compose.yml`, r
 ./docker-file/scripts/verify-local-package-images.sh
 ```
 
+Windows PowerShell:
+
+```powershell
+.\docker-file\scripts\verify-local-package-images.ps1
+```
+
 The script checks that:
 
 - Backend and frontend Dockerfiles still copy only local artifacts.
@@ -188,4 +293,5 @@ The script checks that:
 - Studio cannot be opened from Observability Center: default startup does not enable the `observability` profile. Start with the observability command above.
 - Source code changed but the page still looks old: run `FORCE_IMAGE_BUILD=1 ./docker-file/scripts/local-package-compose.sh`; local frontend and backend packaging is forced by default.
 - Docker build is fast but local packaging is slow: the slow part is local Maven or Vite packaging. First-time dependency downloads are expected; later runs reuse local caches.
-- Directly running `docker compose -f docker-file/docker-compose.yml up -d --build` works only if local jar / `dist/` already exist. The script is recommended because it checks and creates those artifacts first.
+- `docker compose ... up --build` fails with `failed to compute cache key` or `COPY ... not found`: local artifacts are missing. Complete jar and `dist/` builds per [Manual Startup from Repository Root](#manual-startup-from-repository-root-no-helper-scripts), or use the [Recommended Entry Point](#recommended-entry-point) helper scripts.
+- Directly running `docker compose -f docker-file/docker-compose.yml up -d --build` works only when local artifacts already exist; it does not package jar / `dist/` automatically. Prefer the helper scripts or the manual three-step flow.

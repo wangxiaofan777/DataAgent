@@ -463,6 +463,8 @@ DataAgent 通过 AgentScope tracing 和 OpenTelemetry 记录智能体运行链�
 ./docker-file/scripts/local-package-compose.sh
 ```
 
+Windows PowerShell 及观测栈 profile 示例见 [Docker Compose 本地启动说明](DOCKER_COMPOSE.md#平台与脚本)。
+
 如需本地观测栈，启用 `observability` profile：
 
 ```bash
@@ -471,6 +473,8 @@ AGENTSCOPE_STUDIO_ENABLED=true \
 LANGFUSE_ENABLED=true \
 ./docker-file/scripts/local-package-compose.sh
 ```
+
+Windows PowerShell 启动命令与 `$env:COMPOSE_PROFILES` 观测栈示例见 [Docker Compose 本地启动说明 - 脚本参数](DOCKER_COMPOSE.md#脚本参数)。
 
 更多 profile 和队列组件启动方式见 [Docker Compose 本地启动说明](DOCKER_COMPOSE.md)。
 

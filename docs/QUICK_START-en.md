@@ -232,6 +232,14 @@ To start the full local development environment with containers, run this from t
 ./docker-file/scripts/local-package-compose.sh
 ```
 
+Windows PowerShell:
+
+```powershell
+.\docker-file\scripts\local-package-compose.ps1
+```
+
+For the platform script table, manual startup without helper scripts, and full PowerShell examples, see [Docker Compose - Platform and Scripts](DOCKER_COMPOSE-en.md#platform-and-scripts) and [Manual Startup from Repository Root](DOCKER_COMPOSE-en.md#manual-startup-from-repository-root-no-helper-scripts).
+
 The default stack starts:
 
 - `frontend`: Web UI at http://localhost:3000
@@ -274,11 +282,12 @@ For more Docker Compose profile usage, see [Docker Compose Local Startup Guide](
 
 ### 5.2 Docker Compose Troubleshooting
 
-- If backend local packaging fails, run `SKIP_COMPOSE=1 ./docker-file/scripts/local-package-compose.sh` to inspect the full Maven error.
+- If backend local packaging fails, run `SKIP_COMPOSE=1 ./docker-file/scripts/local-package-compose.sh` to inspect the full Maven error. PowerShell: set `$env:SKIP_COMPOSE = '1'` then run `local-package-compose.ps1` (see [DOCKER_COMPOSE Script Options](DOCKER_COMPOSE-en.md#script-options)).
 - If frontend dependencies are missing or the lockfile changed, the script runs `npm ci` automatically. The default command rebuilds the frontend.
-- To force Docker image rebuilds, run `FORCE_IMAGE_BUILD=1 ./docker-file/scripts/local-package-compose.sh`.
-- To restart containers while reusing existing local artifacts, run `SKIP_LOCAL_PACKAGE=1 ./docker-file/scripts/local-package-compose.sh`.
-- To restore timestamp-based incremental packaging, run `FORCE_LOCAL_PACKAGE=0 ./docker-file/scripts/local-package-compose.sh`.
+- To force Docker image rebuilds, set `FORCE_IMAGE_BUILD=1` before running the script. PowerShell: `$env:FORCE_IMAGE_BUILD = '1'` (see [DOCKER_COMPOSE](DOCKER_COMPOSE-en.md#script-options)).
+- To restart containers while reusing existing local artifacts, set `SKIP_LOCAL_PACKAGE=1` before running the script. PowerShell: `$env:SKIP_LOCAL_PACKAGE = '1'`.
+- To restore timestamp-based incremental packaging, set `FORCE_LOCAL_PACKAGE=0` before running the script. PowerShell: `$env:FORCE_LOCAL_PACKAGE = '0'`.
+- If `docker compose ... up --build` fails with `COPY ... not found` or cache key errors, jar / `dist/` were not built first. See [Manual Startup](DOCKER_COMPOSE-en.md#manual-startup-from-repository-root-no-helper-scripts) or use the helper scripts.
 - If frontend nginx reports `host not found in upstream "agentscope-studio"`, confirm you are using the latest `docker-file/config/nginx.conf`. Studio is optional, and nginx should resolve it only when `/studio/` is requested.
 - If `docker compose config` warns that `AI_DASHSCOPE_API_KEY` is empty, it is only an environment variable warning. The page can still start; configure a model before running model-dependent chat.
 

@@ -2,12 +2,27 @@
 
 本文说明如何用本地打包产物启动 DataAgent 的 Docker Compose 环境，以及 `docker-compose.yml` 中各个 profile 的用途。
 
+## 平台与脚本
+
+| 平台 / Shell | 启动脚本 | 校验脚本 |
+|--------------|----------|----------|
+| Linux / macOS / Git Bash | `docker-file/scripts/local-package-compose.sh` | `docker-file/scripts/verify-local-package-images.sh` |
+| Windows PowerShell | `docker-file\scripts\local-package-compose.ps1` | `docker-file\scripts\verify-local-package-images.ps1` |
+
+Git Bash 或 WSL 用户继续使用 `.sh` 脚本即可。下文 bash 示例中的环境变量，在 PowerShell 中写作 `$env:变量名 = '值'`（当前终端会话有效）。
+
 ## 推荐入口
 
 从仓库根目录执行：
 
 ```bash
 ./docker-file/scripts/local-package-compose.sh
+```
+
+Windows PowerShell：
+
+```powershell
+.\docker-file\scripts\local-package-compose.ps1
 ```
 
 脚本会执行三件事：
@@ -26,21 +41,61 @@
 | 示例 MySQL | 容器内 `mysql-data:3306` | 示例数据源 |
 | 示例 PostgreSQL | 容器内 `postgres-data:5432` | 示例数据源 |
 
+## 无脚本启动（仓库根目录）
+
+helper 脚本等价于下面三步。若不想使用脚本，可在仓库根目录手动执行：
+
+**bash / Git Bash：**
+
+```bash
+# 1. 打包后端 jar
+./mvnw -pl data-agent-management -am package -DskipTests -Djacoco.skip=true -Dspotless.skip=true \
+  -s docker-file/config/aliyun-settings.xml
+
+# 2. 打包前端 dist
+cd data-agent-frontend && npm ci && npm run build && cd ..
+
+# 3. 启动 Docker Compose
+docker compose -f docker-file/docker-compose.yml up -d --build
+```
+
+**Windows PowerShell：**
+
+```powershell
+# 1. 打包后端 jar
+.\mvnw.cmd -pl data-agent-management -am package -DskipTests -Djacoco.skip=true -Dspotless.skip=true `
+  -s docker-file/config/aliyun-settings.xml
+
+# 2. 打包前端 dist
+Push-Location data-agent-frontend
+npm ci
+npm run build
+Pop-Location
+
+# 3. 启动 Docker Compose
+docker compose -f docker-file/docker-compose.yml up -d --build
+```
+
+**重要：** 前后端 Dockerfile 只复制本地产物（`data-agent-management/target/*.jar`、`data-agent-frontend/dist/`），不会在镜像构建阶段执行 Maven 或 npm。若跳过步骤 1、2 直接运行 `docker compose ... up --build`，会出现 `failed to compute cache key` 或 `COPY ... not found` 错误。推荐使用 [推荐入口](#推荐入口) 中的 helper 脚本，它会自动完成上述步骤。
+
 ## 脚本参数
 
-脚本位置：`docker-file/scripts/local-package-compose.sh`
+脚本位置：
+
+- bash：`docker-file/scripts/local-package-compose.sh`
+- PowerShell：`docker-file/scripts/local-package-compose.ps1`
 
 常用环境变量：
 
-| 变量 | 用法 |
-|------|------|
-| `FORCE_LOCAL_PACKAGE=1` | 强制重新本地打包后端 jar 和前端 `dist/`；这是默认值 |
-| `FORCE_LOCAL_PACKAGE=0` | 按时间戳增量判断，本地产物未过期时跳过 Maven/Vite 打包 |
-| `FORCE_IMAGE_BUILD=1` | 强制重新构建后端和前端 Docker 镜像 |
-| `SKIP_LOCAL_PACKAGE=1` | 跳过本地打包，直接复用已有 jar 和 `dist/` |
-| `SKIP_COMPOSE=1` | 只做本地打包，不启动 Docker Compose |
-| `MAVEN_SETTINGS=/path/settings.xml` | 指定 Maven settings 文件；默认使用 `docker-file/config/aliyun-settings.xml` |
-| `COMPOSE_PROFILES=profile1,profile2` | 启用一个或多个 Docker Compose profile |
+| 变量 | bash 用法 | PowerShell 用法 |
+|------|-----------|-----------------|
+| `FORCE_LOCAL_PACKAGE=1` | 强制重新本地打包后端 jar 和前端 `dist/`；这是默认值 | `$env:FORCE_LOCAL_PACKAGE = '1'` |
+| `FORCE_LOCAL_PACKAGE=0` | 按时间戳增量判断，本地产物未过期时跳过 Maven/Vite 打包 | `$env:FORCE_LOCAL_PACKAGE = '0'` |
+| `FORCE_IMAGE_BUILD=1` | 强制重新构建后端和前端 Docker 镜像 | `$env:FORCE_IMAGE_BUILD = '1'` |
+| `SKIP_LOCAL_PACKAGE=1` | 跳过本地打包，直接复用已有 jar 和 `dist/` | `$env:SKIP_LOCAL_PACKAGE = '1'` |
+| `SKIP_COMPOSE=1` | 只做本地打包，不启动 Docker Compose | `$env:SKIP_COMPOSE = '1'` |
+| `MAVEN_SETTINGS` | 指定 Maven settings；默认 `docker-file/config/aliyun-settings.xml` | `$env:MAVEN_SETTINGS = 'D:\path\settings.xml'` |
+| `COMPOSE_PROFILES` | 启用一个或多个 Docker Compose profile | `$env:COMPOSE_PROFILES = 'observability,mq-kafka'` |
 
 示例：
 
@@ -57,6 +112,50 @@ FORCE_LOCAL_PACKAGE=0 ./docker-file/scripts/local-package-compose.sh
 # 复用已有本地产物，只重新启动容器
 SKIP_LOCAL_PACKAGE=1 ./docker-file/scripts/local-package-compose.sh
 ```
+
+PowerShell 常用示例（在仓库根目录执行，先设置环境变量再运行脚本）：
+
+```powershell
+# 默认启动
+.\docker-file\scripts\local-package-compose.ps1
+
+# 只生成本地产物，不启动容器
+$env:SKIP_COMPOSE = '1'
+.\docker-file\scripts\local-package-compose.ps1
+
+# 显式强制重新打包并重建镜像
+$env:FORCE_LOCAL_PACKAGE = '1'
+$env:FORCE_IMAGE_BUILD = '1'
+.\docker-file\scripts\local-package-compose.ps1
+
+# 按时间戳增量判断
+$env:FORCE_LOCAL_PACKAGE = '0'
+.\docker-file\scripts\local-package-compose.ps1
+
+# 复用已有本地产物，只重新启动容器
+$env:SKIP_LOCAL_PACKAGE = '1'
+.\docker-file\scripts\local-package-compose.ps1
+
+# 启动观测栈
+$env:COMPOSE_PROFILES = 'observability'
+$env:AGENTSCOPE_STUDIO_ENABLED = 'true'
+$env:LANGFUSE_ENABLED = 'true'
+.\docker-file\scripts\local-package-compose.ps1
+
+# 透传 Docker Compose 参数
+.\docker-file\scripts\local-package-compose.ps1 ps
+.\docker-file\scripts\local-package-compose.ps1 logs -f backend
+.\docker-file\scripts\local-package-compose.ps1 down
+
+# 开发校验
+.\docker-file\scripts\verify-local-package-images.ps1
+```
+
+## Windows 说明
+
+- **执行策略**：若 PowerShell 阻止运行 `.ps1`，可执行 `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`，或使用 `powershell -ExecutionPolicy Bypass -File .\docker-file\scripts\local-package-compose.ps1`。
+- **环境变量**：`$env:NAME = 'value'` 仅对当前 PowerShell 会话生效；设置后执行脚本，不要与 bash 的单行前缀写法混用。
+- **Git Bash / WSL**：继续使用 `local-package-compose.sh` 即可，无需改用 `.ps1`。
 
 脚本也可以透传 Docker Compose 参数：
 
@@ -175,6 +274,12 @@ DATA_AGENT_AGENTSCOPE_STREAM_QUEUE_TYPE=kafka \
 ./docker-file/scripts/verify-local-package-images.sh
 ```
 
+Windows PowerShell：
+
+```powershell
+.\docker-file\scripts\verify-local-package-images.ps1
+```
+
 该脚本会检查：
 
 - 后端和前端 Dockerfile 是否仍然只复制本地产物。
@@ -188,4 +293,5 @@ DATA_AGENT_AGENTSCOPE_STREAM_QUEUE_TYPE=kafka \
 - 前端“观测中心”打不开 Studio：默认启动不会启动 `observability` profile，需要按“启动观测栈”方式启动。
 - 刚改了后端或前端源码但页面没变化：执行 `FORCE_IMAGE_BUILD=1 ./docker-file/scripts/local-package-compose.sh`，默认会重新本地打包前后端。
 - Docker build 很快但本地打包慢：慢的是本地 Maven 或 Vite 构建；首次构建依赖下载不可避免，后续会复用本地缓存。
-- 直接执行 `docker compose -f docker-file/docker-compose.yml up -d --build`：可以，但不会先检查和生成本地 jar / `dist/`，推荐使用脚本入口。
+- `docker compose ... up --build` 报 `failed to compute cache key` 或 `COPY ... not found`：说明本地产物尚未生成。先按 [无脚本启动（仓库根目录）](#无脚本启动仓库根目录) 完成 jar 和 `dist/` 构建，或使用 [推荐入口](#推荐入口) 中的 helper 脚本。
+- 直接执行 `docker compose -f docker-file/docker-compose.yml up -d --build`：仅在本地产物已存在时可行；不会自动打包 jar / `dist/`，推荐使用脚本入口或手动三步流程。

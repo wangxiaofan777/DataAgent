@@ -232,6 +232,14 @@ yarn dev
 ./docker-file/scripts/local-package-compose.sh
 ```
 
+Windows PowerShell：
+
+```powershell
+.\docker-file\scripts\local-package-compose.ps1
+```
+
+平台脚本对照、无脚本手动启动步骤及完整 PowerShell 示例见 [Docker Compose 本地启动说明 - 平台与脚本](DOCKER_COMPOSE.md#平台与脚本) 与 [无脚本启动](DOCKER_COMPOSE.md#无脚本启动仓库根目录)。
+
 默认会启动：
 
 - `frontend`：Web 页面，访问 http://localhost:3000
@@ -274,11 +282,12 @@ LANGFUSE_ENABLED=true \
 
 ### 5.2 Docker Compose 排障
 
-- 如果后端本地打包失败，先执行 `SKIP_COMPOSE=1 ./docker-file/scripts/local-package-compose.sh` 查看 Maven 的完整错误。
+- 如果后端本地打包失败，先执行 `SKIP_COMPOSE=1 ./docker-file/scripts/local-package-compose.sh` 查看 Maven 的完整错误。PowerShell：`$env:SKIP_COMPOSE = '1'` 后运行 `local-package-compose.ps1`（详见 [DOCKER_COMPOSE 脚本参数](DOCKER_COMPOSE.md#脚本参数)）。
 - 如果前端依赖缺失或锁文件变更，脚本会自动执行 `npm ci`；默认命令会重新打包前端。
-- 如果想强制重新构建 Docker 镜像，设置 `FORCE_IMAGE_BUILD=1 ./docker-file/scripts/local-package-compose.sh`。
-- 如果只想重新启动容器并复用已有本地产物，设置 `SKIP_LOCAL_PACKAGE=1 ./docker-file/scripts/local-package-compose.sh`。
-- 如果想恢复按时间戳增量打包，设置 `FORCE_LOCAL_PACKAGE=0 ./docker-file/scripts/local-package-compose.sh`。
+- 如果想强制重新构建 Docker 镜像，设置 `FORCE_IMAGE_BUILD=1` 后运行脚本。PowerShell：`$env:FORCE_IMAGE_BUILD = '1'`（详见 [DOCKER_COMPOSE](DOCKER_COMPOSE.md#脚本参数)）。
+- 如果只想重新启动容器并复用已有本地产物，设置 `SKIP_LOCAL_PACKAGE=1` 后运行脚本。PowerShell：`$env:SKIP_LOCAL_PACKAGE = '1'`。
+- 如果想恢复按时间戳增量打包，设置 `FORCE_LOCAL_PACKAGE=0` 后运行脚本。PowerShell：`$env:FORCE_LOCAL_PACKAGE = '0'`。
+- 如果 `docker compose ... up --build` 报 `COPY ... not found` 或 cache key 错误，说明 jar / `dist/` 尚未生成，见 [无脚本启动](DOCKER_COMPOSE.md#无脚本启动仓库根目录) 或使用 helper 脚本。
 - 如果前端 nginx 报 `host not found in upstream "agentscope-studio"`，确认使用的是最新 `docker-file/config/nginx.conf`；Studio 是可选服务，nginx 配置应在请求 `/studio/` 时再解析它。
 - 如果 `docker compose config` 提示 `AI_DASHSCOPE_API_KEY` 为空，这是环境变量警告，不会阻止页面启动；执行依赖模型的问答前再配置模型即可。
 
