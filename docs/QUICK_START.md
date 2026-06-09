@@ -245,8 +245,9 @@ Windows PowerShell：
 - `frontend`：Web 页面，访问 http://localhost:3000
 - `backend`：管理端服务，访问 http://localhost:8888
 - `mysql`、`mysql-data`、`postgres-data`：示例数据和管理库依赖
+- **观测栈（默认）**：AgentScope Studio http://localhost:5173、Langfuse http://localhost:3100（OTel 上报已开启）
 
-脚本默认会重新本地打包后端 jar 和前端 `dist/`，再启动 Docker Compose 并按需重建运行镜像。Dockerfile 只复制本地产物生成运行镜像，避免在 Docker 容器内安装依赖和编译。需要跳过本地打包时，使用 `SKIP_LOCAL_PACKAGE=1`；需要按时间戳增量判断时，使用 `FORCE_LOCAL_PACKAGE=0`。
+脚本默认会重新本地打包后端 jar 和前端 `dist/`，再启动 Docker Compose（含 `observability` profile）并按需重建运行镜像。不需要观测栈时见 [轻量启动](DOCKER_COMPOSE.md#轻量启动关闭观测栈)。Dockerfile 只复制本地产物生成运行镜像。需要跳过本地打包时，使用 `SKIP_LOCAL_PACKAGE=1`；需要按时间戳增量判断时，使用 `FORCE_LOCAL_PACKAGE=0`。
 
 如果只想生成本地产物，不启动 Compose：
 
@@ -256,26 +257,16 @@ SKIP_COMPOSE=1 ./docker-file/scripts/local-package-compose.sh
 
 完整脚本参数、profile 说明、MQ/观测栈组合命令见 [Docker Compose 本地启动说明](DOCKER_COMPOSE.md)。
 
-### 5.1 启动本地观测组件
+### 5.1 观测组件（默认已启用）
 
-需要同时启动 AgentScope Studio 和 Langfuse 本地测试栈时，使用 `observability` profile：
-
-```bash
-COMPOSE_PROFILES=observability \
-AGENTSCOPE_STUDIO_ENABLED=true \
-LANGFUSE_ENABLED=true \
-./docker-file/scripts/local-package-compose.sh
-```
-
-启动后常用地址：
+推荐启动脚本会默认拉起 AgentScope Studio 与 Langfuse，便于在 Langfuse 与 Studio 间对比 trace。常用地址：
 
 - DataAgent Web：http://localhost:3000
 - AgentScope Studio：http://localhost:5173
 - Langfuse：http://localhost:3100
-- Langfuse 默认账号：`admin@dataagent.local`
-- Langfuse 默认密码：`dataagent-local`
+- Langfuse 默认账号：`admin@dataagent.local` / `dataagent-local`
 
-不启用 `observability` profile 时，前端仍可正常启动。此时“观测中心”页面中的 Studio 内嵌区域不可用，但不会影响智能体列表、模型配置、数据源配置和普通问答。
+关闭观测栈的轻量启动见 [Docker Compose 轻量启动](DOCKER_COMPOSE.md#轻量启动关闭观测栈)。
 
 更多 Trace、AgentScope Studio 和 Langfuse 用法见 [高级功能 - 可观测性](ADVANCED_FEATURES.md#observability)。
 更多 Docker Compose profile 用法见 [Docker Compose 本地启动说明](DOCKER_COMPOSE.md#profile-说明)。

@@ -59,7 +59,7 @@ public class AgentScopeStudioManagerClientProvider
 				log.warn("AgentScope Studio initialization finished but no Studio client is available.");
 			}
 		}
-		catch (Exception ex) {
+		catch (Throwable ex) {
 			available = false;
 			if (properties.isFailFast()) {
 				throw new IllegalStateException("Failed to initialize AgentScope Studio integration", ex);

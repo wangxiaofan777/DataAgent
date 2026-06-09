@@ -444,7 +444,7 @@ DataAgent records agent execution paths through AgentScope tracing and OpenTelem
 - **Request path troubleshooting**: Use it to locate latency and errors in model calls, tool calls, SQL generation, and data source access.
 - **AgentScope Studio**: Start Studio with the `observability` profile and open http://localhost:5173, or use the embedded view in DataAgent Observability Center.
 - **Langfuse**: Export traces to Langfuse through OpenTelemetry OTLP HTTP for cross-session and cross-environment LLM observability.
-- **Optional dependencies**: Studio and Langfuse are optional. If they are not started, the DataAgent frontend and backend still work, and local Trace remains available for recent sessions.
+- **Enabled by default in Docker Compose**: The recommended startup script enables Studio and Langfuse with OTel export. Use [lightweight startup](DOCKER_COMPOSE-en.md#lightweight-startup-disable-observability) to opt out.
 
 ### Local Trace Button
 
@@ -458,26 +458,13 @@ If the dialog says there is no recent trace, the session has not completed a cha
 
 ### Start Observability Components with Docker Compose
 
-The default startup does not start Studio or Langfuse:
+The recommended script **enables Studio and Langfuse by default** (`observability` profile + OTel export):
 
 ```bash
 ./docker-file/scripts/local-package-compose.sh
 ```
 
-For Windows PowerShell and observability profile examples, see [Docker Compose - Platform and Scripts](DOCKER_COMPOSE-en.md#platform-and-scripts).
-
-Enable the `observability` profile for the local observability stack:
-
-```bash
-COMPOSE_PROFILES=observability \
-AGENTSCOPE_STUDIO_ENABLED=true \
-LANGFUSE_ENABLED=true \
-./docker-file/scripts/local-package-compose.sh
-```
-
-For PowerShell startup and `$env:COMPOSE_PROFILES` observability examples, see [Docker Compose - Script Options](DOCKER_COMPOSE-en.md#script-options).
-
-For more profile and queue startup commands, see [Docker Compose Local Startup Guide](DOCKER_COMPOSE-en.md).
+For lightweight startup without observability, see [Lightweight Startup](DOCKER_COMPOSE-en.md#lightweight-startup-disable-observability). For Windows PowerShell and profiles, see [Docker Compose - Platform and Scripts](DOCKER_COMPOSE-en.md#platform-and-scripts).
 
 Common URLs after startup:
 
@@ -561,7 +548,7 @@ export AGENTSCOPE_STUDIO_ENABLED=false
 - Frontend nginx reports `host not found in upstream "agentscope-studio"`: Studio is optional. Confirm `docker-file/config/nginx.conf` uses request-time `/studio/` resolution and restart the `frontend` container.
 - The `Trace` dialog is empty: complete one chat turn first, then click `Trace`; if it is still empty, check backend logs for AgentScope tracing initialization.
 - Langfuse has no data: confirm `LANGFUSE_ENABLED=true`, and `LANGFUSE_HOST`, `LANGFUSE_PUBLIC_KEY`, and `LANGFUSE_SECRET_KEY` are all set.
-- Studio cannot be opened after default compose startup: this is expected. Start with `--profile observability`.
+- Studio / Langfuse unavailable: confirm you did not use lightweight startup; wait for observability containers to become healthy. Langfuse requires `LANGFUSE_ENABLED=true` with host and keys (Compose defaults provide these).
 
 ## Related Documents
 

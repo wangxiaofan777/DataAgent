@@ -25,11 +25,12 @@ Windows PowerShell:
 .\docker-file\scripts\local-package-compose.ps1
 ```
 
-The script does three things:
+The script does four things:
 
 1. Rebuilds the backend jar locally by default.
 2. Rebuilds the frontend `dist/` locally by default.
-3. Starts Docker Compose and runs `up -d --build` after local artifacts are updated.
+3. Enables the `observability` profile by default (Langfuse + AgentScope Studio) with OTel export and Studio integration on.
+4. Starts Docker Compose and runs `up -d --build` after local artifacts are updated.
 
 Default URLs:
 
@@ -37,9 +38,13 @@ Default URLs:
 |---------|-----|-------------|
 | Frontend | http://localhost:3000 | DataAgent Web UI |
 | Backend | http://localhost:8888 | Management API service |
+| AgentScope Studio | http://localhost:5173 | AgentScope debugging UI (enabled by default) |
+| Langfuse | http://localhost:3100 | LLM trace analysis (enabled by default; see account below) |
 | Management MySQL | container `mysql:3306` | Default backend database |
 | Sample MySQL | container `mysql-data:3306` | Sample data source |
 | Sample PostgreSQL | container `postgres-data:5432` | Sample data source |
+
+Default Langfuse account: `admin@dataagent.local` / `dataagent-local`.
 
 ## Manual Startup from Repository Root (No Helper Scripts)
 
@@ -55,8 +60,14 @@ The helper scripts automate the three steps below. To start without them, run th
 # 2. Package frontend dist
 cd data-agent-frontend && npm ci && npm run build && cd ..
 
-# 3. Start Docker Compose
+# 3. Start Docker Compose (with observability; docker-file/.env sets the profile by default)
 docker compose -f docker-file/docker-compose.yml up -d --build
+```
+
+If `docker-file/.env` is not used, set the profile explicitly:
+
+```bash
+COMPOSE_PROFILES=observability docker compose -f docker-file/docker-compose.yml up -d --build
 ```
 
 **Windows PowerShell:**
@@ -72,7 +83,7 @@ npm ci
 npm run build
 Pop-Location
 
-# 3. Start Docker Compose
+# 3. Start Docker Compose (with observability; docker-file/.env sets the profile by default)
 docker compose -f docker-file/docker-compose.yml up -d --build
 ```
 
@@ -95,7 +106,7 @@ Common environment variables:
 | `SKIP_LOCAL_PACKAGE=1` | Skip local packaging; reuse existing jar / `dist/` | `$env:SKIP_LOCAL_PACKAGE = '1'` |
 | `SKIP_COMPOSE=1` | Package locally without starting Docker Compose | `$env:SKIP_COMPOSE = '1'` |
 | `MAVEN_SETTINGS` | Override Maven settings; default `docker-file/config/aliyun-settings.xml` | `$env:MAVEN_SETTINGS = 'D:\path\settings.xml'` |
-| `COMPOSE_PROFILES` | Enable one or more Docker Compose profiles | `$env:COMPOSE_PROFILES = 'observability,mq-kafka'` |
+| `COMPOSE_PROFILES` | Enable one or more profiles; script defaults to `observability` when unset | `$env:COMPOSE_PROFILES = 'observability,mq-kafka'`; lightweight: `$env:COMPOSE_PROFILES = ''` |
 
 Examples:
 
@@ -136,10 +147,10 @@ $env:FORCE_LOCAL_PACKAGE = '0'
 $env:SKIP_LOCAL_PACKAGE = '1'
 .\docker-file\scripts\local-package-compose.ps1
 
-# Start observability stack
-$env:COMPOSE_PROFILES = 'observability'
-$env:AGENTSCOPE_STUDIO_ENABLED = 'true'
-$env:LANGFUSE_ENABLED = 'true'
+# Lightweight startup (no observability)
+$env:COMPOSE_PROFILES = ''
+$env:LANGFUSE_ENABLED = 'false'
+$env:AGENTSCOPE_STUDIO_ENABLED = 'false'
 .\docker-file\scripts\local-package-compose.ps1
 
 # Forward Docker Compose arguments
@@ -167,46 +178,48 @@ The script also forwards Docker Compose arguments:
 
 When no arguments are passed, the script decides whether to run `up -d` or `up -d --build`. When you pass `up`, `logs`, `down`, or other Compose arguments yourself, they are forwarded unchanged.
 
+## Lightweight Startup (Disable Observability)
+
+To skip Langfuse and Studio (save memory and startup time):
+
+```bash
+COMPOSE_PROFILES= LANGFUSE_ENABLED=false AGENTSCOPE_STUDIO_ENABLED=false \
+  ./docker-file/scripts/local-package-compose.sh
+```
+
+PowerShell:
+
+```powershell
+$env:COMPOSE_PROFILES = ''
+$env:LANGFUSE_ENABLED = 'false'
+$env:AGENTSCOPE_STUDIO_ENABLED = 'false'
+.\docker-file\scripts\local-package-compose.ps1
+```
+
 ## Profiles
 
-`docker-file/docker-compose.yml` uses profiles for optional components. By default, no profile is enabled; only frontend, backend, the management database, and sample data sources are started.
+`docker-file/docker-compose.yml` uses profiles for optional components. The recommended startup script **enables `observability` by default** (Langfuse + Studio). Queue profiles are still appended manually.
 
 | Profile | Components | Required environment variables | Purpose |
 |---------|------------|--------------------------------|---------|
-| none | `frontend`, `backend`, `mysql`, `mysql-data`, `postgres-data` | Optional `AI_DASHSCOPE_API_KEY` | Default product experience |
-| `observability` | `agentscope-studio`, `langfuse-*` | `AGENTSCOPE_STUDIO_ENABLED=true`, `LANGFUSE_ENABLED=true` | Local AgentScope Studio and Langfuse stack |
+| none (lightweight) | `frontend`, `backend`, `mysql`, `mysql-data`, `postgres-data` | Set `COMPOSE_PROFILES=` and disable observability env | Minimal business stack |
+| `observability` | `agentscope-studio`, `langfuse-*` | Defaults `AGENTSCOPE_STUDIO_ENABLED=true`, `LANGFUSE_ENABLED=true` | Studio + Langfuse (script default) |
 | `mq-kafka` | `kafka` | `DATA_AGENT_AGENTSCOPE_STREAM_QUEUE_TYPE=kafka` | Use Kafka as the runtime stream queue |
 | `mq-rabbitmq` | `rabbitmq` | `DATA_AGENT_AGENTSCOPE_STREAM_QUEUE_TYPE=rabbitmq` | Use RabbitMQ as the runtime stream queue |
 | `mq-rocketmq` | `rocketmq-namesrv`, `rocketmq-broker` | `DATA_AGENT_AGENTSCOPE_STREAM_QUEUE_TYPE=rocketmq` | Use RocketMQ as the runtime stream queue |
 
 ## Common Commands
 
-### Default Startup
+### Default Startup (with Observability)
 
 ```bash
 ./docker-file/scripts/local-package-compose.sh
 ```
-
-### Start Observability
-
-```bash
-COMPOSE_PROFILES=observability \
-AGENTSCOPE_STUDIO_ENABLED=true \
-LANGFUSE_ENABLED=true \
-./docker-file/scripts/local-package-compose.sh
-```
-
-Observability URLs:
-
-| Service | URL | Default account |
-|---------|-----|-----------------|
-| AgentScope Studio | http://localhost:5173 | No login required |
-| Langfuse | http://localhost:3100 | `admin@dataagent.local` / `dataagent-local` |
 
 ### Use Kafka Queue
 
 ```bash
-COMPOSE_PROFILES=mq-kafka \
+COMPOSE_PROFILES=observability,mq-kafka \
 DATA_AGENT_AGENTSCOPE_STREAM_QUEUE_TYPE=kafka \
 ./docker-file/scripts/local-package-compose.sh
 ```
@@ -216,7 +229,7 @@ Kafka external port: `localhost:19092`.
 ### Use RabbitMQ Queue
 
 ```bash
-COMPOSE_PROFILES=mq-rabbitmq \
+COMPOSE_PROFILES=observability,mq-rabbitmq \
 DATA_AGENT_AGENTSCOPE_STREAM_QUEUE_TYPE=rabbitmq \
 ./docker-file/scripts/local-package-compose.sh
 ```
@@ -231,7 +244,7 @@ RabbitMQ endpoints:
 ### Use RocketMQ Queue
 
 ```bash
-COMPOSE_PROFILES=mq-rocketmq \
+COMPOSE_PROFILES=observability,mq-rocketmq \
 DATA_AGENT_AGENTSCOPE_STREAM_QUEUE_TYPE=rocketmq \
 ./docker-file/scripts/local-package-compose.sh
 ```
@@ -289,9 +302,13 @@ The script checks that:
 
 ## Troubleshooting
 
+- **Default observability stack checklist**: after startup, verify `http://localhost:3000` (frontend), API via the frontend proxy (not 502), `http://localhost:3100` (Langfuse), and `http://localhost:5173` (AgentScope Studio); `docker compose ps` should show `backend`, `langfuse-web`, and `agentscope-studio` as Up.
+- **Backend `NoClassDefFoundError: io/socket/client/IO$Options`**: default Compose enables AgentScope Studio integration but the backend jar is missing the Socket.IO client or was not rebuilt. Run `mvn -pl data-agent-management -am package -DskipTests` and rebuild images; temporary workaround: [lightweight startup](#lightweight-startup-disable-observability).
+- **Langfuse worker ZodError for `LANGFUSE_S3_EVENT_UPLOAD_BUCKET`, or web ClickHouse Zookeeper / `ON CLUSTER` errors**: Langfuse v3 requires `LANGFUSE_S3_*` and `CLICKHOUSE_CLUSTER_ENABLED=false`. Use the latest `docker-file/docker-compose.yml` and recreate Langfuse containers; temporary workaround: lightweight startup.
 - `AI_DASHSCOPE_API_KEY` is not set: this is a Compose warning and does not block startup. Configure it before running model-dependent chat.
-- Studio cannot be opened from Observability Center: default startup does not enable the `observability` profile. Start with the observability command above.
+- Studio cannot be opened from Observability Center: confirm you did not use [lightweight startup](#lightweight-startup-disable-observability); wait for observability containers to become healthy.
+- First startup is slow: Langfuse and AgentScope Studio images are pulled/built by default; use lightweight startup if you do not need them.
 - Source code changed but the page still looks old: run `FORCE_IMAGE_BUILD=1 ./docker-file/scripts/local-package-compose.sh`; local frontend and backend packaging is forced by default.
 - Docker build is fast but local packaging is slow: the slow part is local Maven or Vite packaging. First-time dependency downloads are expected; later runs reuse local caches.
 - `docker compose ... up --build` fails with `failed to compute cache key` or `COPY ... not found`: local artifacts are missing. Complete jar and `dist/` builds per [Manual Startup from Repository Root](#manual-startup-from-repository-root-no-helper-scripts), or use the [Recommended Entry Point](#recommended-entry-point) helper scripts.
-- Directly running `docker compose -f docker-file/docker-compose.yml up -d --build` works only when local artifacts already exist; it does not package jar / `dist/` automatically. Prefer the helper scripts or the manual three-step flow.
+- Directly running `docker compose -f docker-file/docker-compose.yml up -d --build` works only when local artifacts already exist; it does not package jar / `dist/` automatically. Observability depends on `COMPOSE_PROFILES=observability` in `docker-file/.env` (provided by default). If Langfuse/Studio do not start, check whether `COMPOSE_PROFILES` was cleared or overridden.

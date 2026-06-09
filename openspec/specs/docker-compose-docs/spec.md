@@ -75,6 +75,20 @@ The Docker Compose documentation SHALL describe how to start the stack from the 
 - **WHEN** a reader runs `docker compose ... up --build` before local artifacts exist
 - **THEN** the documentation SHALL explain that Dockerfiles copy pre-built jar and `dist/` and SHALL point to the manual startup section or helper script as the fix
 
+### Requirement: Documented default backend URL uses port 8888
+
+User-facing Docker Compose and Quick Start documentation SHALL list the management backend at `http://localhost:8888` wherever the default backend service URL is documented.
+
+#### Scenario: Reader finds backend URL in Docker Compose guide
+
+- **WHEN** a reader opens the Docker Compose startup documentation default service table
+- **THEN** the backend entry SHALL show port `8888`
+
+#### Scenario: Reader finds backend URL in Quick Start
+
+- **WHEN** a reader follows Quick Start Docker Compose section
+- **THEN** the backend service description SHALL reference `http://localhost:8888`
+
 ### Requirement: Chinese and English documentation stay aligned
 
 All documentation updates for this capability SHALL be applied to both Chinese and English counterparts with equivalent structure and coverage.

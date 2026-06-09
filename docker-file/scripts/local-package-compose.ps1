@@ -16,6 +16,9 @@ $ForceLocalPackage = if ($null -ne $env:FORCE_LOCAL_PACKAGE) { $env:FORCE_LOCAL_
 $ForceImageBuild = if ($null -ne $env:FORCE_IMAGE_BUILD) { $env:FORCE_IMAGE_BUILD } else { '0' }
 $SkipLocalPackage = if ($null -ne $env:SKIP_LOCAL_PACKAGE) { $env:SKIP_LOCAL_PACKAGE } else { '0' }
 $SkipCompose = if ($null -ne $env:SKIP_COMPOSE) { $env:SKIP_COMPOSE } else { '0' }
+if ($null -eq $env:COMPOSE_PROFILES) {
+    $env:COMPOSE_PROFILES = 'observability'
+}
 $BackendImage = 'saa-data-agent-backend:1.0.0-SNAPSHOT'
 $FrontendImage = 'saa-data-agent-frontend:1.0.0-SNAPSHOT'
 $ImageBuildRequired = 0

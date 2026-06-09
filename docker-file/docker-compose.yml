@@ -15,6 +15,8 @@
 services:
   # 前后端镜像依赖本地产物；推荐从仓库根目录执行：
   # ./docker-file/scripts/local-package-compose.sh
+  # 脚本与 docker-file/.env 默认启用 observability profile（Langfuse + AgentScope Studio）。
+  # 轻量启动：COMPOSE_PROFILES= LANGFUSE_ENABLED=false AGENTSCOPE_STUDIO_ENABLED=false ./docker-file/scripts/local-package-compose.sh
   # MySQL数据库
   mysql:
     image: mysql:8.0
@@ -59,7 +61,7 @@ services:
       - DATA_AGENT_AGENTSCOPE_STREAM_QUEUE_ROCKETMQ_TOPIC=${DATA_AGENT_AGENTSCOPE_STREAM_QUEUE_ROCKETMQ_TOPIC:-agent-runtime-stream-events}
       - AGENTSCOPE_OBSERVABILITY_ENABLED=${AGENTSCOPE_OBSERVABILITY_ENABLED:-true}
       - AGENTSCOPE_OBSERVABILITY_USE_LANGFUSE_TRACER=${AGENTSCOPE_OBSERVABILITY_USE_LANGFUSE_TRACER:-true}
-      - AGENTSCOPE_STUDIO_ENABLED=${AGENTSCOPE_STUDIO_ENABLED:-false}
+      - AGENTSCOPE_STUDIO_ENABLED=${AGENTSCOPE_STUDIO_ENABLED:-true}
       - AGENTSCOPE_STUDIO_URL=${AGENTSCOPE_STUDIO_URL:-http://agentscope-studio:3000}
       - AGENTSCOPE_STUDIO_TRACING_URL=${AGENTSCOPE_STUDIO_TRACING_URL:-http://agentscope-studio:3000/api/traces}
       - AGENTSCOPE_STUDIO_PROJECT=${AGENTSCOPE_STUDIO_PROJECT:-DataAgent}
@@ -68,7 +70,7 @@ services:
       - AGENTSCOPE_STUDIO_RECONNECT_ATTEMPTS=${AGENTSCOPE_STUDIO_RECONNECT_ATTEMPTS:-3}
       - AGENTSCOPE_STUDIO_INITIALIZE_TIMEOUT=${AGENTSCOPE_STUDIO_INITIALIZE_TIMEOUT:-10s}
       - AGENTSCOPE_STUDIO_FAIL_FAST=${AGENTSCOPE_STUDIO_FAIL_FAST:-false}
-      - LANGFUSE_ENABLED=${LANGFUSE_ENABLED:-false}
+      - LANGFUSE_ENABLED=${LANGFUSE_ENABLED:-true}
       - LANGFUSE_HOST=${LANGFUSE_HOST:-http://langfuse-web:3000}
       - LANGFUSE_PUBLIC_KEY=${LANGFUSE_PUBLIC_KEY:-pk-lf-dataagent-local}
       - LANGFUSE_SECRET_KEY=${LANGFUSE_SECRET_KEY:-sk-lf-dataagent-local}
@@ -114,13 +116,10 @@ services:
       - app-network
     restart: unless-stopped
 
-  # AgentScope Studio，可视化调试 Agent 执行过程：
-  # COMPOSE_PROFILES=observability AGENTSCOPE_STUDIO_ENABLED=true ./docker-file/scripts/local-package-compose.sh
+  # AgentScope Studio，可视化调试 Agent 执行过程（推荐脚本默认启用 observability profile）：
   agentscope-studio:
-    build:
-      context: https://github.com/agentscope-ai/agentscope-studio.git
-      dockerfile: docker/Dockerfile
-    image: agentscope-studio:dataagent-local
+    # Pre-built image avoids Compose Bake failures with Git URL build contexts on Windows.
+    image: docker.io/agentscope/studio:latest
     container_name: data-agent-agentscope-studio
     profiles:
       - observability
@@ -130,8 +129,7 @@ services:
       - app-network
     restart: unless-stopped
 
-  # Langfuse 本地测试栈，完整启动示例：
-  # COMPOSE_PROFILES=observability LANGFUSE_ENABLED=true ./docker-file/scripts/local-package-compose.sh
+  # Langfuse 本地测试栈（推荐脚本默认启用 observability profile）：
   langfuse-worker:
     image: docker.io/langfuse/langfuse-worker:3
     container_name: data-agent-langfuse-worker
@@ -157,15 +155,24 @@ services:
       CLICKHOUSE_URL: http://langfuse-clickhouse:8123
       CLICKHOUSE_USER: clickhouse
       CLICKHOUSE_PASSWORD: clickhouse
+      CLICKHOUSE_CLUSTER_ENABLED: ${CLICKHOUSE_CLUSTER_ENABLED:-false}
       REDIS_HOST: langfuse-redis
       REDIS_PORT: 6379
       REDIS_AUTH: langfuse
-      S3_ENDPOINT: http://langfuse-minio:9000
-      S3_ACCESS_KEY_ID: minio
-      S3_SECRET_ACCESS_KEY: miniosecret
-      S3_BUCKET_NAME: langfuse
-      S3_REGION: auto
-      S3_FORCE_PATH_STYLE: true
+      LANGFUSE_S3_EVENT_UPLOAD_BUCKET: ${LANGFUSE_S3_EVENT_UPLOAD_BUCKET:-langfuse}
+      LANGFUSE_S3_EVENT_UPLOAD_REGION: ${LANGFUSE_S3_EVENT_UPLOAD_REGION:-auto}
+      LANGFUSE_S3_EVENT_UPLOAD_ACCESS_KEY_ID: ${LANGFUSE_S3_EVENT_UPLOAD_ACCESS_KEY_ID:-minio}
+      LANGFUSE_S3_EVENT_UPLOAD_SECRET_ACCESS_KEY: ${LANGFUSE_S3_EVENT_UPLOAD_SECRET_ACCESS_KEY:-miniosecret}
+      LANGFUSE_S3_EVENT_UPLOAD_ENDPOINT: ${LANGFUSE_S3_EVENT_UPLOAD_ENDPOINT:-http://langfuse-minio:9000}
+      LANGFUSE_S3_EVENT_UPLOAD_FORCE_PATH_STYLE: ${LANGFUSE_S3_EVENT_UPLOAD_FORCE_PATH_STYLE:-true}
+      LANGFUSE_S3_EVENT_UPLOAD_PREFIX: ${LANGFUSE_S3_EVENT_UPLOAD_PREFIX:-events/}
+      LANGFUSE_S3_MEDIA_UPLOAD_BUCKET: ${LANGFUSE_S3_MEDIA_UPLOAD_BUCKET:-langfuse}
+      LANGFUSE_S3_MEDIA_UPLOAD_REGION: ${LANGFUSE_S3_MEDIA_UPLOAD_REGION:-auto}
+      LANGFUSE_S3_MEDIA_UPLOAD_ACCESS_KEY_ID: ${LANGFUSE_S3_MEDIA_UPLOAD_ACCESS_KEY_ID:-minio}
+      LANGFUSE_S3_MEDIA_UPLOAD_SECRET_ACCESS_KEY: ${LANGFUSE_S3_MEDIA_UPLOAD_SECRET_ACCESS_KEY:-miniosecret}
+      LANGFUSE_S3_MEDIA_UPLOAD_ENDPOINT: ${LANGFUSE_S3_MEDIA_UPLOAD_ENDPOINT:-http://localhost:19090}
+      LANGFUSE_S3_MEDIA_UPLOAD_FORCE_PATH_STYLE: ${LANGFUSE_S3_MEDIA_UPLOAD_FORCE_PATH_STYLE:-true}
+      LANGFUSE_S3_MEDIA_UPLOAD_PREFIX: ${LANGFUSE_S3_MEDIA_UPLOAD_PREFIX:-media/}
       LANGFUSE_INIT_ORG_ID: dataagent
       LANGFUSE_INIT_ORG_NAME: DataAgent
       LANGFUSE_INIT_PROJECT_ID: dataagent

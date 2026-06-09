@@ -443,7 +443,7 @@ DataAgent 通过 AgentScope tracing 和 OpenTelemetry 记录智能体运行链�
 - **请求链路排查**：用于定位一次问答中模型调用、工具调用、SQL 生成、数据源访问等环节的耗时和错误。
 - **AgentScope Studio**：通过 `observability` profile 启动 Studio 前端，访问 http://localhost:5173，或在 DataAgent 的“观测中心”页面内嵌访问。
 - **Langfuse**：通过 OpenTelemetry OTLP HTTP 将 trace 上报到 Langfuse，适合做跨会话、跨环境的 LLM 可观测性分析。
-- **可选依赖**：Studio 和 Langfuse 都是可选组件。未启动时，DataAgent 前端和后端仍可正常使用，本地 Trace 仍会保留最近一次会话数据。
+- **Docker Compose 默认启用**：通过推荐脚本启动时，Studio 与 Langfuse 默认拉起，OTel 上报 Langfuse 默认开启。轻量启动可关闭，见 [轻量启动](DOCKER_COMPOSE.md#轻量启动关闭观测栈)。
 
 ### 本地 Trace 按钮
 
@@ -457,26 +457,13 @@ DataAgent 通过 AgentScope tracing 和 OpenTelemetry 记录智能体运行链�
 
 ### Docker Compose 启动观测组件
 
-普通启动不会拉起 Studio 和 Langfuse：
+推荐脚本**默认**拉起 Studio 与 Langfuse（`observability` profile + OTel 上报）：
 
 ```bash
 ./docker-file/scripts/local-package-compose.sh
 ```
 
-Windows PowerShell 及观测栈 profile 示例见 [Docker Compose 本地启动说明](DOCKER_COMPOSE.md#平台与脚本)。
-
-如需本地观测栈，启用 `observability` profile：
-
-```bash
-COMPOSE_PROFILES=observability \
-AGENTSCOPE_STUDIO_ENABLED=true \
-LANGFUSE_ENABLED=true \
-./docker-file/scripts/local-package-compose.sh
-```
-
-Windows PowerShell 启动命令与 `$env:COMPOSE_PROFILES` 观测栈示例见 [Docker Compose 本地启动说明 - 脚本参数](DOCKER_COMPOSE.md#脚本参数)。
-
-更多 profile 和队列组件启动方式见 [Docker Compose 本地启动说明](DOCKER_COMPOSE.md)。
+轻量启动（不启观测栈）见 [Docker Compose 轻量启动](DOCKER_COMPOSE.md#轻量启动关闭观测栈)。Windows PowerShell 与 profile 说明见 [Docker Compose 本地启动说明](DOCKER_COMPOSE.md#平台与脚本)。
 
 启动后常用地址：
 
@@ -560,7 +547,7 @@ export AGENTSCOPE_STUDIO_ENABLED=false
 - 前端 nginx 报 `host not found in upstream "agentscope-studio"`：Studio 是可选服务，确认 `docker-file/config/nginx.conf` 使用请求时解析的 `/studio/` 配置，并重启 `frontend` 容器。
 - `Trace` 弹窗为空：先完成一次问答，再点击 `Trace`；如果仍为空，检查后端日志中 AgentScope tracing 是否初始化。
 - Langfuse 没有数据：确认 `LANGFUSE_ENABLED=true`，并且 `LANGFUSE_HOST`、`LANGFUSE_PUBLIC_KEY`、`LANGFUSE_SECRET_KEY` 同时存在。
-- 只启动默认 compose 时无法打开 Studio：这是预期行为，需要使用 `--profile observability` 启动。
+- 无法打开 Studio / Langfuse 无数据：确认未使用轻量启动；观测容器就绪后再访问。Langfuse 需 `LANGFUSE_ENABLED=true` 且 host/keys 齐全（Compose 默认已配置）。
 
 ## 📚 相关文档
 

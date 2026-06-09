@@ -245,8 +245,9 @@ The default stack starts:
 - `frontend`: Web UI at http://localhost:3000
 - `backend`: Management backend at http://localhost:8888
 - `mysql`, `mysql-data`, `postgres-data`: Management and sample data dependencies
+- **Observability (default)**: AgentScope Studio http://localhost:5173, Langfuse http://localhost:3100 (OTel export enabled)
 
-The script rebuilds the backend jar and frontend `dist/` locally by default, then starts Docker Compose and rebuilds runtime images when needed. The Dockerfiles only copy local build artifacts into runtime images, avoiding dependency installation and compilation inside Docker. Use `SKIP_LOCAL_PACKAGE=1` to skip local packaging, or `FORCE_LOCAL_PACKAGE=0` to use timestamp-based incremental packaging.
+The script rebuilds local artifacts by default, then starts Docker Compose with the `observability` profile. For a lightweight stack without observability, see [Lightweight Startup](DOCKER_COMPOSE-en.md#lightweight-startup-disable-observability). Use `SKIP_LOCAL_PACKAGE=1` or `FORCE_LOCAL_PACKAGE=0` as needed.
 
 To produce local artifacts without starting Compose:
 
@@ -256,26 +257,16 @@ SKIP_COMPOSE=1 ./docker-file/scripts/local-package-compose.sh
 
 For complete script options, profile explanations, and MQ / observability command combinations, see [Docker Compose Local Startup Guide](DOCKER_COMPOSE-en.md).
 
-### 5.1 Start Local Observability Components
+### 5.1 Observability (Enabled by Default)
 
-To start AgentScope Studio and the local Langfuse test stack, enable the `observability` profile:
-
-```bash
-COMPOSE_PROFILES=observability \
-AGENTSCOPE_STUDIO_ENABLED=true \
-LANGFUSE_ENABLED=true \
-./docker-file/scripts/local-package-compose.sh
-```
-
-Common URLs after startup:
+The recommended startup script enables AgentScope Studio and Langfuse by default for side-by-side trace comparison. Common URLs:
 
 - DataAgent Web: http://localhost:3000
 - AgentScope Studio: http://localhost:5173
 - Langfuse: http://localhost:3100
-- Default Langfuse email: `admin@dataagent.local`
-- Default Langfuse password: `dataagent-local`
+- Default Langfuse account: `admin@dataagent.local` / `dataagent-local`
 
-If the `observability` profile is not enabled, the frontend still starts normally. The embedded Studio area in Observability Center will be unavailable, but agent listing, model configuration, data source configuration, and normal chat are not affected.
+To disable observability, see [Lightweight Startup](DOCKER_COMPOSE-en.md#lightweight-startup-disable-observability).
 
 For Trace, AgentScope Studio, and Langfuse usage, see [Advanced Features - Observability](ADVANCED_FEATURES-en.md#observability).
 For more Docker Compose profile usage, see [Docker Compose Local Startup Guide](DOCKER_COMPOSE-en.md#profiles).
